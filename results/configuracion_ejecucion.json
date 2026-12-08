@@ -1,0 +1,40 @@
+{
+  "timestamp_utc": "2026-12-08T15:51:50.911753+00:00",
+  "parametros_contexto": {
+    "ruta_entrada": "data",
+    "ruta_salida": "results",
+    "fps": null,
+    "fps_por_defecto": 16.0,
+    "ventana_suavizado": 9,
+    "ancho_corredor": 5.0,
+    "x_min_area": -4.0,
+    "x_max_area": 4.0,
+    "y_min_area": 0.0,
+    "y_max_area": 5.0,
+    "x_linea_flujo": 0.0,
+    "ventana_flujo_s": 5.0,
+    "bins_x": 32,
+    "bins_y": 20,
+    "umbral_detencion_ms": 0.2,
+    "multiplicador_iqr": 1.5,
+    "repeticiones_benchmark": 5,
+    "formato_graficos": "png",
+    "exportar_observaciones_validadas": true
+  },
+  "entorno": {
+    "python": "3.14.7",
+    "plataforma": "Windows-10-10.0.19045-SP0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "scipy": "1.18.1"
+  },
+  "archivos_graficos_generados": [
+    "results\\graficos\\01_trayectorias_espaciales.png",
+    "results\\graficos\\02_histograma_velocidades.png",
+    "results\\graficos\\03_boxplot_velocidades_experimento.png",
+    "results\\graficos\\04_serie_temporal_velocidad_suavizado.png",
+    "results\\graficos\\05_mapa_calor_espacial.png",
+    "results\\graficos\\08_comparacion_flujo_densidad.png"
+  ]
+}

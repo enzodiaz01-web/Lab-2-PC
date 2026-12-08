@@ -1,0 +1,303 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{array}
+\usepackage{caption}
+
+\geometry{margin=2.4cm}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Programación Científica}
+\rhead{Laboratorio 2}
+\cfoot{\thepage}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black
+}
+
+\begin{document}
+
+% ==================== PORTADA ====================
+\begin{titlepage}
+    \noindent\textbf{UNIVERSIDAD CATÓLICA DEL NORTE}\\
+    Escuela de Ingeniería --- Coquimbo
+
+    \vspace{4cm}
+    \noindent\rule{\textwidth}{1.2pt}
+    \vspace{0.3cm}
+
+    {\LARGE\bfseries LABORATORIO 2: ANÁLISIS NUMÉRICO Y MODELADO DE DINÁMICA PEATONAL\par}
+
+    \vspace{0.3cm}
+    \noindent\rule{\textwidth}{1.2pt}
+
+    \vfill
+    \begin{flushleft}
+        \begin{tabular}{ll}
+            \textbf{Integrantes:} & Enzo Díaz \\
+                                  & Matías Alquinta \\
+                                  & Daniel Robles \\[0.3cm]
+            \textbf{Curso:}       & Programación Científica \\
+            \textbf{Profesor:}    & Cristhian A. Rabi R. \\
+            \textbf{Fecha:}       & Noviembre de 2026
+        \end{tabular}
+    \end{flushleft}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==================== SECCIÓN 1 ====================
+\section{Introducción}
+
+El estudio cuantitativo de la dinámica peatonal constituye un eje fundamental para la ingeniería de transporte, el diseño de infraestructura pública y la gestión de seguridad en evacuaciones de emergencia. A escala microscópica, cada peatón adapta continuamente su rapidez y dirección en función de su velocidad deseada, las restricciones geométricas del recinto y el espacio físico disponible respecto de sus vecinos inmediatos. A escala macroscópica, la superposición de estas interacciones locales da origen a fenómenos colectivos emergentes y no lineales: autoorganización en carriles de marcha, ondas de detención y arranque (\textit{stop-and-go}), formación de arcos de atascamiento frente a estrechamientos y colapsos abruptos de la capacidad de descarga cuando la densidad supera un umbral crítico (Weidmann, 1993; Seyfried et al., 2005).
+
+En el Laboratorio 1 se construyó un primer \textit{pipeline} orientado a objetos utilizando exclusivamente la biblioteca estándar de Python para reconstruir trayectorias individuales y estimar métricas base de distancia, velocidad, eficiencia espacial, densidad y flujo sobre nueve ensayos experimentales en un corredor cerrado. Sin embargo, el análisis riguroso de más de $2.64\text{ millones}$ de registros espacio-temporales exige trascender el procesamiento iterativo escalar e incorporar bibliotecas especializadas de computación científica (\textbf{Pandas}, \textbf{NumPy}, \textbf{Matplotlib} y \textbf{SciPy}) que permitan validar exhaustivamente la calidad de los datos, vectorizar el cálculo diferencial discreto sobre series temporales, caracterizar distribuciones asimétricas y valores atípicos, desagregar espacialmente la ocupación del recinto y ajustar modelos matemáticos constitutivos.
+
+En este contexto, el presente trabajo extiende el sistema anterior hacia un \textit{pipeline} científico automatizado y reproducible desde terminal en Linux, orientado a responder cuantitativamente las siguientes preguntas de investigación:
+\begin{itemize}
+    \item ¿Qué diferencias estadísticas y morfológicas existen entre las distribuciones de velocidad de los nueve experimentos analizados, y cómo influye la unidad de análisis seleccionada (pasos instantáneos frente a medias individuales por peatón)?
+    \item ¿Qué regiones del corredor presentan mayor ocupación y densidad instantánea, y cómo se relacionan espacialmente con las velocidades observadas?
+    \item ¿Qué relación funcional existe entre el espaciamiento medio respecto de los $K=10$ vecinos más cercanos ($\bar{s}_{10}$) y la velocidad de desplazamiento, qué modelo (lineal o Weidmann) la representa mejor, qué significado físico e incertidumbre presentan sus parámetros y cuál es su desempeño predictivo fuera de la muestra de ajuste?
+    \item ¿Cómo se relacionan la densidad ($\rho$), la velocidad ($v$) y el flujo peatonal ---tanto el flujo de cruce medido ($J = N/\Delta t$) como el flujo específico fundamental ($q = \rho v$)--- en las diferentes condiciones experimentales?
+    \item ¿Qué limitaciones presentan los datos experimentales y los procedimientos numéricos utilizados para representar el comportamiento peatonal?
+\end{itemize}
+
+% ==================== SECCIÓN 2 ====================
+\section{Datos y metodología}
+
+\subsection{Descripción experimental y hallazgo sobre frecuencias de muestreo}
+
+El análisis se sustenta en los nueve ensayos \texttt{uni\_corr\_500\_01} a \texttt{uni\_corr\_500\_09} del repositorio del \textit{Forschungszentrum Jülich} (2018), realizados en un corredor cerrado de $18.0\text{ m}$ de largo por $W = 5.0\text{ m}$ de ancho ($y \in [0.0, 5.0]\text{ m}$), con una región central de medición (ROI) de $8.0\text{ m} \times 5.0\text{ m}$ ($x \in [-4.0, 4.0]\text{ m}$, $A = 40.0\text{ m}^2$). La densidad operacional fue modulada variando los anchos de entrada ($b_1$) y salida ($b_2$), alternando el sentido longitudinal de marcha entre ensayos consecutivos.
+
+Cada archivo PeTrack contiene encabezados precedidos por \texttt{\#} y cinco columnas numéricas (\texttt{id}, \texttt{frame}, \texttt{x}, \texttt{y}, \texttt{z} en metros). Durante la implementación del parseo automático de encabezados en \texttt{CargaExperimentos}, se identificó una heterogeneidad crítica de muestreo respecto del Laboratorio 1: ocho de los nueve ensayos (\texttt{01} y \texttt{03}--\texttt{09}) declaran explícitamente \texttt{\# framerate: 16 fps} ($\Delta t = 0.0625\text{ s}$), mientras que únicamente \texttt{uni\_corr\_500\_02} fue registrado a \texttt{25 fps} ($\Delta t = 0.0400\text{ s}$, con altura fija $z = 1.760\text{ m}$). En el Laboratorio 1, al aplicarse un valor uniforme de $25\text{ FPS}$, las velocidades y flujos de ocho ensayos quedaron escalados por un factor $25/16 = 1.5625$. La extracción automática del \texttt{framerate} nativo de cada archivo corrige la velocidad libre de \texttt{Exp 01} desde $2.28\text{ m/s}$ a $1.46\text{ m/s}$ y restablece la consistencia física monótona entre los nueve experimentos (Cuadro~\ref{tab:validacion}).
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Condiciones geométricas, frecuencia nativa PeTrack y auditoría de validación por experimento.}
+\label{tab:validacion}
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Experimento} & \textbf{FPS} & \textbf{Sentido} & $b_1$ (m) & $b_2$ (m) & \textbf{Crudos} & \textbf{Excl. $z\le 0$} & \textbf{Válidos} & \textbf{Peatones} & \textbf{Fuera $y\in[0,5]$} \\
+\midrule
+\texttt{uni\_corr\_500\_01} & 16.0 & Der $\to$ Izq & 1.00 & 5.00 & 28,993  & 1 & 28,992  & 141 & 4   \\
+\texttt{uni\_corr\_500\_02} & 25.0 & Der $\to$ Izq & 2.00 & 5.00 & 165,585 & 0 & 165,585 & 760 & 0   \\
+\texttt{uni\_corr\_500\_03} & 16.0 & Izq $\to$ Der & 5.00 & 3.00 & 193,908 & 1 & 193,907 & 915 & 0   \\
+\texttt{uni\_corr\_500\_04} & 16.0 & Der $\to$ Izq & 4.00 & 5.00 & 264,102 & 1 & 264,101 & 908 & 54  \\
+\texttt{uni\_corr\_500\_05} & 16.0 & Izq $\to$ Der & 5.00 & 5.00 & 272,000 & 1 & 271,999 & 932 & 813 \\
+\texttt{uni\_corr\_500\_06} & 16.0 & Der $\to$ Izq & 4.00 & 5.00 & 331,471 & 1 & 331,470 & 951 & 1   \\
+\texttt{uni\_corr\_500\_07} & 16.0 & Izq $\to$ Der & 5.00 & 3.00 & 386,510 & 1 & 386,509 & 935 & 0   \\
+\texttt{uni\_corr\_500\_08} & 16.0 & Der $\to$ Izq & 2.00 & 5.00 & 433,875 & 1 & 433,874 & 917 & 0   \\
+\texttt{uni\_corr\_500\_09} & 16.0 & Izq $\to$ Der & 5.00 & 1.00 & 572,507 & 1 & 572,506 & 439 & 491 \\
+\midrule
+\textbf{Total Global}       & ---  & ---           & ---  & ---  & \textbf{2,648,951} & \textbf{8} & \textbf{2,648,943} & \textbf{6,898} & \textbf{1,363} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Validación, limpieza y organización tabular con Pandas}
+
+En \texttt{PreparacionTrayectorias}, los datos se organizan en \texttt{DataFrames} de \textbf{Pandas} verificando secuencialmente: (1) finitud numérica (\texttt{0} registros \texttt{NaN}/\texttt{Inf}); (2) validez de identificadores enteros positivos, fotogramas no negativos y altura física $z > 0\text{ m}$, regla que detectó y descartó \textbf{8 marcadores espurios de calibración de suelo} (\texttt{frame = 0}, \texttt{z = 0.0 m}, $N_{\text{obs}} = 1$, uno en cada archivo de $16\text{ FPS}$); (3) ordenamiento determinista por \texttt{(id\_peaton, frame)}, eliminación de fotogramas duplicados y descarte de trayectorias con menos de dos puntos, comprobándose que el $100\%$ de los pasos válidos poseen $\Delta\text{frame} = 1$ (\texttt{0} duplicados, \texttt{0} fotogramas faltantes y \texttt{0} intervalos $\Delta t_i \le 0$); y (4) etiquetado geométrico mediante la bandera \texttt{en\_corredor\_central} ($x \in [-4, 4] \land y \in [0, 5]$), preservando la continuidad cinemática de las $1{,}363$ observaciones con $y \notin [0, 5]\text{ m}$ (inclinación óptica de cabeza junto a barreras en \texttt{Exp 04}--\texttt{05} y salidas laterales de emergencia hasta $y = -2.55\text{ m}$ en \texttt{Exp 09}), pero excluyéndolas del cómputo de densidad del recinto central.
+
+\subsection{Vectorización con NumPy y benchmark frente al Laboratorio 1}
+
+Sobre arreglos contiguos \texttt{float64} de \textbf{NumPy} ordenados por \texttt{(id\_peaton, frame)}, las variables cinemáticas se evalúan sin bucles sobre observaciones usando la máscara de pertenencia al mismo peatón $M_i \equiv (\text{id}_{i+1} = \text{id}_i) \land (\Delta t_i > 0)$:
+\begin{equation}
+    d_i = \sqrt{(x_{i+1}-x_i)^2 + (y_{i+1}-y_i)^2}, \qquad
+    \Delta t_i = \frac{\text{frame}_{i+1}-\text{frame}_i}{\text{FPS}}, \qquad
+    v_i = \frac{d_i}{\Delta t_i}
+\end{equation}
+Asignando a cada rapidez $v_i$ el instante central del intervalo $t^{(v)}_i = \frac{1}{2}(t_i + t_{i+1})$, la tasa de variación temporal de la rapidez (aceleración tangencial aproximada) se obtiene como:
+\begin{equation}
+    a^{(t)}_i = \frac{v_{i+1} - v_i}{t^{(v)}_{i+1} - t^{(v)}_i} = \frac{v_{i+1} - v_i}{\frac{1}{2}(\Delta t_i + \Delta t_{i+1})}
+\end{equation}
+Las métricas acumuladas por individuo ($D_r$, $v_{\max}$, $\bar{v}_p$, $E = D/D_r$) se agregan mediante \texttt{np.add.reduceat} y \texttt{np.maximum.reduceat}.
+
+El Cuadro~\ref{tab:benchmark} resume la comparación experimental ($5$ repeticiones por ensayo y $3$ globales) entre el cálculo iterativo del Laboratorio 1 y el kernel vectorizado en NumPy. El tiempo global desciende desde $4{,}702.2\text{ ms}$ hasta \textbf{$73.9\text{ ms}$} (\textit{speedup} global de \textbf{$63.6\times$}, alcanzando \textbf{$150.9\times$} en \texttt{Exp 01} cuando los vectores residen íntegramente en caché del procesador), manteniendo una discrepancia numérica máxima de $1.99 \times 10^{-13}$, equivalente a precisión de máquina IEEE 754. Mientras que la vectorización elimina la sobrecarga interpretativa de Python y explota instrucciones vectoriales en C, presenta como limitación un requerimiento de memoria RAM contigua $O(N)$ para arreglos intermedios.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Comparación de tiempos de ejecución y consistencia numérica: Lab 1 iterativo vs. NumPy vectorizado.}
+\label{tab:benchmark}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Experimento} & $N$ \textbf{obs.} & \textbf{Peatones} & \textbf{Mediana Lab 1 (ms)} & \textbf{Mediana NumPy (ms)} & \textbf{DE NumPy (ms)} & \textbf{Speedup} & \textbf{Máx. $|\Delta|$} \\
+\midrule
+\texttt{uni\_corr\_500\_01} & 28,992    & 141   & 51.48   & 0.34  & 0.03 & 150.9$\times$ & $2.13 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_02} & 165,585   & 760   & 292.25  & 4.39  & 0.13 & 66.6$\times$  & $1.60 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_03} & 193,907   & 915   & 344.03  & 5.04  & 0.09 & 68.2$\times$  & $2.13 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_04} & 264,101   & 908   & 468.63  & 7.03  & 0.36 & 66.7$\times$  & $2.49 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_05} & 271,999   & 932   & 487.29  & 7.24  & 2.68 & 67.3$\times$  & $5.68 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_06} & 331,470   & 951   & 587.23  & 8.75  & 0.39 & 67.1$\times$  & $2.31 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_07} & 386,509   & 935   & 688.61  & 10.30 & 0.13 & 66.9$\times$  & $2.66 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_08} & 433,874   & 917   & 777.19  & 11.81 & 0.37 & 65.8$\times$  & $3.91 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_09} & 572,506   & 439   & 1027.16 & 16.53 & 2.59 & 62.1$\times$  & $1.99 \times 10^{-13}$ \\
+\midrule
+\textbf{Total Global}       & \textbf{2,648,943} & \textbf{6,898} & \textbf{4702.24} & \textbf{73.89} & \textbf{0.19} & \textbf{63.6$\times$} & \textbf{$1.99 \times 10^{-13}$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================== SECCIÓN 3 ====================
+\section{Análisis estadístico y visualización}
+
+\subsection{Estadística descriptiva y efecto de la unidad de análisis}
+
+El Cuadro~\ref{tab:estadisticos} reporta los indicadores descriptivos calculados en dos unidades de análisis: (a) \textit{rapidez instantánea por paso} ($v_i$), que pondera implícitamente por tiempo de exposición en el corredor, y (b) \textit{velocidad media por peatón} ($\bar{v}_p$), que pondera equitativamente a cada individuo. En flujo libre (\texttt{Exp 01}), ambas medias coinciden en $1.45\text{--}1.46\text{ m/s}$, mientras que en congestión severa (\texttt{Exp 09}) la media instantánea ($0.191\text{ m/s}$, mediana $0.116\text{ m/s}$) resulta un $42.1\%$ inferior a la media por peatón ($0.330\text{ m/s}$, mediana $0.196\text{ m/s}$), debido a que los peatones atrapados frente al cuello de botella permanecen más de $120\text{ s}$ generando miles de observaciones cuasi-estáticas.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Estadísticos descriptivos de velocidad ($\text{m/s}$, varianza en $\text{m}^2/\text{s}^2$) en ambas unidades de análisis.}
+\label{tab:estadisticos}
+\begin{tabular}{llccccccccccc}
+\toprule
+\textbf{Exp.} & \textbf{Unidad} & $n$ & \textbf{Media} & \textbf{Med.} & \textbf{Mín} & \textbf{Máx} & \textbf{Var.} & \textbf{DE} & $Q_1$ & $Q_3$ & \textbf{IQR} & $P_{10}$--$P_{90}$ \\
+\midrule
+01 & Inst.  & 28,851  & 1.447 & 1.218 & 0.000 & 79.33 & 1.807 & 1.344 & 1.031 & 1.633 & 0.603 & 0.82--2.38 \\
+01 & Peatón & 141     & 1.462 & 1.461 & 0.003 & 2.255 & 0.054 & 0.232 & 1.344 & 1.558 & 0.214 & 1.23--1.69 \\
+02 & Inst.  & 164,825 & 1.175 & 1.164 & 0.000 & 4.196 & 0.062 & 0.249 & 1.029 & 1.312 & 0.283 & 0.90--1.47 \\
+02 & Peatón & 760     & 1.192 & 1.188 & 0.650 & 1.867 & 0.020 & 0.141 & 1.101 & 1.273 & 0.171 & 1.03--1.37 \\
+03 & Inst.  & 192,992 & 0.922 & 0.790 & 0.000 & 8.758 & 0.172 & 0.415 & 0.647 & 1.129 & 0.482 & 0.55--1.54 \\
+03 & Peatón & 915     & 0.945 & 0.916 & 0.667 & 2.105 & 0.028 & 0.169 & 0.820 & 1.028 & 0.208 & 0.78--1.11 \\
+04 & Inst.  & 263,193 & 0.690 & 0.584 & 0.000 & 18.41 & 0.122 & 0.349 & 0.455 & 0.842 & 0.387 & 0.37--1.14 \\
+04 & Peatón & 908     & 0.747 & 0.664 & 0.443 & 1.540 & 0.052 & 0.227 & 0.576 & 0.848 & 0.271 & 0.54--1.09 \\
+05 & Inst.  & 271,067 & 0.667 & 0.550 & 0.000 & 134.96& 0.458 & 0.677 & 0.446 & 0.819 & 0.373 & 0.38--1.08 \\
+05 & Peatón & 932     & 0.722 & 0.622 & 0.013 & 4.576 & 0.084 & 0.290 & 0.566 & 0.770 & 0.204 & 0.54--1.07 \\
+06 & Inst.  & 330,519 & 0.599 & 0.498 & 0.000 & 15.32 & 0.108 & 0.328 & 0.380 & 0.738 & 0.357 & 0.31--1.01 \\
+06 & Peatón & 951     & 0.646 & 0.549 & 0.338 & 1.590 & 0.055 & 0.235 & 0.496 & 0.696 & 0.200 & 0.47--0.99 \\
+07 & Inst.  & 385,574 & 0.495 & 0.405 & 0.000 & 14.72 & 0.086 & 0.294 & 0.301 & 0.611 & 0.311 & 0.24--0.85 \\
+07 & Peatón & 935     & 0.544 & 0.461 & 0.282 & 1.586 & 0.046 & 0.215 & 0.428 & 0.534 & 0.105 & 0.41--0.87 \\
+08 & Inst.  & 432,957 & 0.438 & 0.387 & 0.000 & 28.72 & 0.104 & 0.323 & 0.225 & 0.564 & 0.339 & 0.07--0.85 \\
+08 & Peatón & 917     & 0.519 & 0.531 & 0.205 & 1.442 & 0.043 & 0.206 & 0.369 & 0.599 & 0.230 & 0.27--0.69 \\
+09 & Inst.  & 572,067 & 0.191 & 0.116 & 0.000 & 6.132 & 0.063 & 0.251 & 0.048 & 0.238 & 0.190 & 0.02--0.42 \\
+09 & Peatón & 439     & 0.330 & 0.196 & 0.014 & 2.556 & 0.134 & 0.366 & 0.143 & 0.350 & 0.207 & 0.11--0.67 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Distribuciones de velocidad y clasificación de valores atípicos (IQR)}
+
+Las Figuras~\ref{fig:vis1}, \ref{fig:vis2} y \ref{fig:vis3} muestran la evolución desde trayectorias rectilíneas ($\bar{E} = 0.98$) con distribuciones altas y simétricas en flujo libre (\texttt{Exp 01}--\texttt{02}) hacia trayectorias sinuosas de embudo ($\bar{E} = 0.57$) y distribuciones fuertemente asimétricas a la derecha y concentradas cerca de $0\text{ m/s}$ en congestión severa (\texttt{Exp 09}).
+
+Bajo el criterio $v_i < Q_1 - 1.5\,\text{IQR}$ o $v_i > Q_3 + 1.5\,\text{IQR}$, entre $3.03\%$ y $6.87\%$ de las observaciones instantáneas se marcan como potencialmente atípicas. Su clasificación física sin eliminación ciega demuestra que: (i) el \textbf{$96.6\%$ corresponde a comportamientos peatonales legítimos}, destacando los $1{,}911$ frenados reales bajo $0.605\text{ m/s}$ en \texttt{Exp 02} y los $38{,}880$ pasos de caminata normal ($0.52 < v_i \le 2.50\text{ m/s}$) en \texttt{Exp 09} ejecutados inmediatamente después de superar el portal estrecho de $1.0\text{ m}$ (donde el bajo umbral $Q_3 + 1.5\,\text{IQR} = 0.522\text{ m/s}$ refleja el estancamiento interior); (ii) el $3.36\%$ ($4{,}187$ pasos, $2.5 < v_i \le 5.0\text{ m/s}$) representa movimientos excepcionales o amplificación de cabeceo; y (iii) únicamente \textbf{$213$ pasos ($0.008\%$ del dataset total, $v_i > 5.0\text{ m/s}$)} constituyen errores reales de medición óptica PeTrack (distorsión periférica en $x < -10\text{ m}$ de \texttt{Exp 01} y salto de marcador del \texttt{id=114} en \texttt{Exp 05}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{../results/graficos/01_trayectorias_espaciales.png}
+    \caption{Trayectorias espaciales muestreadas coloreadas por rapidez instantánea en cuatro regímenes representativos.}
+    \label{fig:vis1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{../results/graficos/02_histograma_velocidades.png}
+    \caption{Histogramas normalizados y densidades empíricas de rapidez instantánea (A) y efecto de la unidad de análisis (B).}
+    \label{fig:vis2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{../results/graficos/03_boxplot_velocidades_experimento.png}
+    \caption{Diagramas de caja comparativos de rapidez instantánea (A) y velocidad media por peatón (B) entre experimentos.}
+    \label{fig:vis3}
+\end{figure}
+
+\subsection{Análisis temporal y suavizado por media móvil}
+
+La Figura~\ref{fig:vis4} compara la serie temporal original con la media móvil causal $\bar{v}_i = \frac{1}{k}\sum_{j=0}^{k-1} v_{i-j}$ evaluada estrictamente por trayectoria individual para $k \in \{5, 9, 25\}$. En flujo libre (\texttt{Exp 01}), la ventana $k=9$ ($0.56\text{ s}$ a $16\text{ FPS}$, equivalente al período de paso bípedo $\sim 2\text{ Hz}$) suprime el $77.4\%$ de la desviación estándar intra-trayectoria asociada al balanceo de cabeza. En \texttt{Exp 09}, en cambio, $k=9$ solo reduce la dispersión en $24.7\%$, preservando las ondas macroscópicas \textit{stop-and-go} de período $8\text{--}12\text{ s}$. Ventanas mayores ($k=25$) sobre-amortiguan aceleraciones reales e incrementan las limitaciones propias del filtro causal: retardo de fase de $(k-1)/(2\,\text{FPS})$, pérdida de las primeras $k-1$ muestras por peatón y sensibilidad lineal frente a \textit{outliers} ópticos puntuales.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{../results/graficos/04_serie_temporal_velocidad_suavizado.png}
+    \caption{Series temporales individuales y colectivas de rapidez original frente a media móvil con distintos tamaños de ventana $k$.}
+    \label{fig:vis4}
+\end{figure}
+
+\subsection{Mapas de calor espaciales: ocupación acumulada frente a densidad instantánea}
+
+Mediante agregación 2D en NumPy ($32 \times 20$ celdas de $0.25 \times 0.25\text{ m}$), la Figura~\ref{fig:vis5} contrasta la \textit{frecuencia acumulada de observaciones} (dependiente de la duración del ensayo y FPS) con la \textit{densidad instantánea media por celda} ($\bar{\rho}_{a,b}$ en $\text{peatones/m}^2$). Se identifican: (1) dos carriles longitudinales en \texttt{Exp 01} inducidos por la guía de entrada ($b_1=1.0\text{ m}$); (2) ocupación transversal homogénea con franja de timidez de $\sim 0.25\text{ m}$ junto a los muros en \texttt{Exp 03} y \texttt{Exp 05}; y (3) un semiarco de atascamiento en \texttt{Exp 09} frente a la salida de $1.0\text{ m}$ ($x \to +4\text{ m},\; y \approx 2.5\text{ m}$), donde la densidad local alcanza \textbf{$7.80\text{ peatones/m}^2$} y se correlaciona inversamente con la velocidad local de celda ($r_{\text{esp}} = -0.645$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{../results/graficos/05_mapa_calor_espacial.png}
+    \caption{Mapas de calor en el ROI central: frecuencia acumulada de observaciones (izquierda) vs. densidad instantánea media (derecha).}
+    \label{fig:vis5}
+\end{figure}
+
+% ==================== SECCIÓN 4 ====================
+\section{Modelado matemático}
+\textit{[Sección reservada para la integración del modelado espaciamiento--velocidad con \texttt{SciPy}: cálculo de $\bar{s}_{10}$ mediante \texttt{cKDTree}, ajuste y evaluación de los modelos lineal y de Weidmann con \texttt{curve\_fit}, análisis de incertidumbre, residuos, validación por bloques y Visualizaciones 6 y 7.]}
+
+% ==================== SECCIÓN 5 ====================
+\section{Análisis de flujo y comparación de experimentos}
+
+\subsection{Flujo de cruce transversal frente a flujo específico fundamental}
+
+El Cuadro~\ref{tab:flujo} y la Figura~\ref{fig:vis8} contrastan el flujo de cruce medido en $x = 0.0\text{ m}$ ($J = N/\Delta t$ y $J_s = J/W$) con el flujo específico obtenido mediante la relación fundamental hidrodinámica en el área central ($\bar{q} = \langle\rho(t)\,v_{\text{ROI}}(t)\rangle_t$).
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Comparación multi-experimento de densidad, velocidad, flujo de cruce, flujo fundamental y eficiencia.}
+\label{tab:flujo}
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{Exp.} & $b_1 \to b_2$ (m) & $\bar{\rho}$ ($\text{p/m}^2$) & $\bar{v}_p$ (m/s) & $v_{\text{inst}}$ (m/s) & $J$ (p/s) & $J_s = J/W$ & $\bar{q} = \langle\rho v\rangle$ & \textbf{Dif. $\bar{q}$ vs $J_s$} & $\bar{E}$ & \textbf{\% Det.} \\
+\midrule
+01 & $1.0 \to 5.0$ & 0.247 & 1.462 & 1.447 & 2.018 & 0.404 & 0.366 & $-9.3\%$  & 0.980 & 1.1\% \\
+02 & $2.0 \to 5.0$ & 0.690 & 1.192 & 1.175 & 4.137 & 0.827 & 0.814 & $-1.6\%$  & 0.984 & 0.1\% \\
+03 & $5.0 \to 3.0$ & 1.258 & 0.945 & 0.922 & \textbf{6.040} & \textbf{1.208} & 1.173 & $-2.9\%$ & 0.978 & 3.1\% \\
+04 & $4.0 \to 5.0$ & 1.699 & 0.747 & 0.690 & 6.004 & 1.201 & 1.174 & $-2.2\%$  & 0.959 & 0.6\% \\
+05 & $5.0 \to 5.0$ & 1.816 & 0.722 & 0.667 & 5.882 & 1.176 & \textbf{1.208} & $+2.7\%$ & 0.951 & 1.2\% \\
+06 & $4.0 \to 5.0$ & 1.959 & 0.646 & 0.599 & 5.625 & 1.125 & 1.113 & $-1.1\%$  & 0.940 & 1.5\% \\
+07 & $5.0 \to 3.0$ & 2.100 & 0.544 & 0.495 & 4.737 & 0.947 & 0.985 & $+4.0\%$  & 0.909 & 7.2\% \\
+08 & $2.0 \to 5.0$ & 2.303 & 0.519 & 0.438 & 4.461 & 0.892 & 0.955 & $+7.0\%$  & 0.899 & 15.8\% \\
+09 & $5.0 \to 1.0$ & 2.500 & 0.330 & 0.191 & 1.286 & 0.257 & 0.441 & \textbf{$+71.4\%$} & 0.565 & 62.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El diagrama fundamental (Figura~\ref{fig:vis8}B) exhibe tres regímenes bien definidos: crecimiento subcrítico entre $0.25$ y $1.26\text{ p/m}^2$, una \textbf{meseta de capacidad máxima} en $\rho \in [1.26, 1.82]\text{ p/m}^2$ (\texttt{Exp 03}--\texttt{05}, con $J_{\max} = 6.04\text{ p/s}$ y $J_s = 1.21\text{ p/(m}\cdot\text{s)}$), y degradación hipercrítica para $\rho > 1.95\text{ p/m}^2$, culminando en el colapso de \texttt{Exp 09} ($J = 1.29\text{ p/s}$). En condiciones de flujo cuasi-uniforme y rectilíneo (\texttt{Exp 02}--\texttt{08}, $\bar{E} \ge 0.90$), $J_s$ y $\bar{q}$ concuerdan dentro de un $\pm 7\%$. En cambio, en \texttt{Exp 09}, $\bar{q}$ sobreestima a $J_s$ en un $+71.4\%$ porque: (i) la rapidez escalar $v_i$ incluye desplazamientos laterales de esquive ($\bar{E} = 0.565$) que no cruzan $x=0$; (ii) la capacidad efectiva está limitada por la puerta $b_2 = 1.0\text{ m}$ y no por $W = 5.0\text{ m}$; y (iii) parte de los individuos evacúa lateralmente por salidas de emergencia. Temporalmente (Figura~\ref{fig:vis8}C), \texttt{Exp 09} sufre un bloqueo completo ($J(t) = 0\text{ p/s}$) entre $t = 72\text{ s}$ y $t = 135\text{ s}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{../results/graficos/08_comparacion_flujo_densidad.png}
+    \caption{Diagramas fundamentales Velocidad--Densidad (A), Flujo específico de cruce vs. relación fundamental (B) y evolución temporal $J(t)$ (C).}
+    \label{fig:vis8}
+\end{figure}
+
+\subsection{Comparación entre experimentos, alcance causal y limitaciones}
+
+Entre los nueve experimentos, la velocidad media exhibe una correlación inversa casi perfecta con la densidad media ($r = -0.9960$ por peatón; pendiente de $-0.471\text{ m/s}$ por $\text{p/m}^2$). Sin embargo, estas asociaciones estadísticas no implican que la densidad media del ROI sea el único factor causal: ensayos con idéntica geometría (\texttt{Exp 03} y \texttt{Exp 07}, $5.0 \to 3.0\text{ m}$) operan en densidades distintas por diferencias en la presión de llegada aguas arriba, y el colapso abrupto entre \texttt{Exp 08} ($\rho = 2.30\text{ p/m}^2$, $J = 4.46\text{ p/s}$) y \texttt{Exp 09} ($\rho = 2.50\text{ p/m}^2$, $J = 1.29\text{ p/s}$) obedece primordialmente a la condición de borde geométrica de salida ($b_2 = 5.0\text{ m}$ vs. $b_2 = 1.0\text{ m}$). Finalmente, la interpretación debe ponderar las limitaciones inherentes del seguimiento óptico de cabeza en PeTrack (oscilación postural $\sim 2\text{ Hz}$, heterogeneidad $16/25\text{ FPS}$ y $213$ artefactos periféricos $>5\text{ m/s}$) y de los estimadores discretos sobre ventanas finitas.
+
+% ==================== SECCIÓN 6 ====================
+\section{Discusión y conclusiones}
+\textit{[Sección reservada para la síntesis integradora del equipo combinando el análisis estadístico, espacial y de flujo con el ajuste y validación de los modelos matemáticos de la Sección 4.]}
+
+% ==================== SECCIÓN 7 ====================
+\section{Referencias}
+\begin{itemize}
+    \item Forschungszentrum Jülich. (2018). \textit{Pedestrian Dynamics Data Archive: Uni-directional Corridor Experiments (Corridor 500)}. \url{https://ped.fz-juelich.de/db/doku.php?id=corridor5}
+    \item Harris, C. R., Millman, K. J., van der Walt, S. J., et al. (2020). Array programming with NumPy. \textit{Nature}, 585(7825), 357--362.
+    \item Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. \textit{Computing in Science \& Engineering}, 9(3), 90--95.
+    \item McKinney, W. (2010). Data structures for statistical computing in Python. \textit{Proceedings of the 9th Python in Science Conference}, 56--61.
+    \item Seyfried, A., Steffen, B., Klingsch, W., \& Boltes, M. (2005). The fundamental diagram of pedestrian movement revisited. \textit{Journal of Statistical Mechanics: Theory and Experiment}, 2005(10), P10002.
+    \item Weidmann, U. (1993). \textit{Transporttechnik der Fußgänger}. Schriftenreihe des IVT Nr. 90, ETH Zürich.
+\end{itemize}
+
+\end{document}

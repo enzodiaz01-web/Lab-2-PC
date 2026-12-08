@@ -1,0 +1,10 @@
+experimento,fps_archivo,fps_usado,unidad_espacial,sentido_marcha,b1_m,b2_m,registros_crudos,filas_malformadas_omitidas,registros_nan_o_inf,registros_id_o_frame_invalido,registros_calibracion_z_invalido,transiciones_desordenadas_corregidas,frames_duplicados_eliminados,peatones_obs_insuficientes,registros_trayectorias_cortas,saltos_frames_faltantes,frames_faltantes_totales,max_salto_frames,intervalos_invalidos_post_limpieza,registros_validos,peatones_validos,registros_en_roi_central,registros_fuera_ancho_corredor,x_min_m,x_max_m,y_min_m,y_max_m,z_min_m,z_max_m
+uni_corr_500_01,16.0,16.0,m,derecha_a_izquierda,1.0,5.0,28993,0,0,0,1,0,0,0,0,0,0,1,0,28992,141,12243,4,-15.6674,8.2286,-0.2416,4.9926,1.496,1.914
+uni_corr_500_02,25.0,25.0,m,derecha_a_izquierda,2.0,5.0,165585,0,0,0,0,0,0,0,0,0,0,1,0,165585,760,130911,0,-5.5476,4.6579,0.1735,4.9196,1.76,1.76
+uni_corr_500_03,16.0,16.0,m,izquierda_a_derecha,5.0,3.0,193908,0,0,0,1,0,0,0,0,0,0,1,0,193907,915,128291,0,-8.8251,9.4779,0.0354,4.7992,1.473,1.986
+uni_corr_500_04,16.0,16.0,m,derecha_a_izquierda,4.0,5.0,264102,0,0,0,1,0,0,0,0,0,0,1,0,264101,908,175252,54,-5.8215,7.9649,-0.3929,4.852,1.473,1.986
+uni_corr_500_05,16.0,16.0,m,izquierda_a_derecha,5.0,5.0,272000,0,0,0,1,0,0,0,0,0,0,1,0,271999,932,183986,813,-5.4255,7.173,-0.41,5.1017,1.473,1.986
+uni_corr_500_06,16.0,16.0,m,derecha_a_izquierda,4.0,5.0,331471,0,0,0,1,0,0,0,0,0,0,1,0,331470,951,214037,1,-10.9992,6.1399,-0.0078,4.9121,1.473,1.986
+uni_corr_500_07,16.0,16.0,m,izquierda_a_derecha,5.0,3.0,386510,0,0,0,1,0,0,0,0,0,0,1,0,386509,935,273578,0,-6.1826,8.2018,0.1059,4.9778,1.473,1.986
+uni_corr_500_08,16.0,16.0,m,derecha_a_izquierda,2.0,5.0,433875,0,0,0,1,0,0,0,0,0,0,1,0,433874,917,315295,0,-9.6567,6.9681,0.0218,4.929,1.473,1.986
+uni_corr_500_09,16.0,16.0,m,izquierda_a_derecha,5.0,1.0,572507,0,0,0,1,0,0,0,0,0,0,1,0,572506,439,472878,491,-7.7623,7.4377,-2.5472,5.0865,1.481,1.977
