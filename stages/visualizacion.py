@@ -58,6 +58,8 @@ class GeneracionVisualizaciones(EtapaPipeline[ResultadoAnalisis, ResultadoAnalis
             ("03_boxplot_velocidades_experimento", self._vis_3_boxplot_experimentos),
             ("04_serie_temporal_velocidad_suavizado", self._vis_4_serie_temporal_velocidad),
             ("05_mapa_calor_espacial", self._vis_5_mapas_calor),
+            ("06_espaciamiento_vs_velocidad", self._vis_6_espaciamiento_vs_velocidad),
+            ("07_grafico_residuos", self._vis_7_grafico_residuos),
             ("08_comparacion_flujo_densidad", self._vis_8_flujo_y_densidad),
         ]
 
@@ -362,7 +364,7 @@ class GeneracionVisualizaciones(EtapaPipeline[ResultadoAnalisis, ResultadoAnalis
 
         bp2 = ax2.boxplot(
             datos_peatones,
-            tick_labels=etiquetas,
+            labels=etiquetas,
             showmeans=True,
             patch_artist=True,
             flierprops={"marker": "o", "markersize": 3.0, "alpha": 0.5, "markeredgecolor": "#9467bd"},
@@ -721,6 +723,267 @@ class GeneracionVisualizaciones(EtapaPipeline[ResultadoAnalisis, ResultadoAnalis
 
         fig.suptitle(
             "Visualización 8: Diagramas fundamentales y comparación colectiva de flujo y densidad peatonal",
+            fontsize=13,
+            fontweight="bold",
+        )
+        fig.savefig(ruta, dpi=self.DPI_EXPORTACION)
+        plt.close(fig)
+
+    # --- Visualización 6: Espaciamiento frente a velocidad con curvas ajustadas ---
+
+    def _vis_6_espaciamiento_vs_velocidad(
+        self,
+        experimentos: list[Experimento],
+        resultados: ResultadoAnalisis,
+        contexto: ContextoPipeline,
+        ruta: Path,
+    ) -> None:
+        df_s = resultados.df_espaciamiento
+        mod = resultados.resultados_modelos
+        if df_s.empty or not mod:
+            return
+
+        from stages.modelado import ModeladoMatematico
+
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.6), constrained_layout=True)
+
+        s_all = df_s["s_10_m"].to_numpy(dtype=np.float64)
+        v_all = df_s["rapidez_ms"].to_numpy(dtype=np.float64)
+
+        # Submuestreo estratificado para que el scatter sea nítido y liviano
+        n_max_pts = 18000
+        if len(s_all) > n_max_pts:
+            idx_m = np.linspace(0, len(s_all) - 1, n_max_pts, dtype=int)
+            s_plot, v_plot = s_all[idx_m], v_all[idx_m]
+        else:
+            s_plot, v_plot = s_all, v_all
+
+        ax1.scatter(
+            s_plot,
+            v_plot,
+            s=6,
+            alpha=0.10,
+            color="#7f7f7f",
+            rasterized=True,
+            label="Observaciones (s̄₁₀, vᵢ)",
+        )
+
+        # Medias agrupadas por intervalos de espaciamiento (tendencia empírica)
+        s_max_plot = float(np.percentile(s_all, 99.5))
+        bins_s = np.linspace(float(np.min(s_all)), s_max_plot, 28)
+        idx_b = np.digitize(s_all, bins_s) - 1
+        s_bin_c, v_bin_m, v_bin_std = [], [], []
+        for b in range(len(bins_s) - 1):
+            m = idx_b == b
+            if np.sum(m) >= 30:
+                s_bin_c.append(0.5 * (bins_s[b] + bins_s[b + 1]))
+                v_bin_m.append(float(np.mean(v_all[m])))
+                v_bin_std.append(float(np.std(v_all[m])))
+
+        if s_bin_c:
+            ax1.errorbar(
+                s_bin_c,
+                v_bin_m,
+                yerr=v_bin_std,
+                fmt="o",
+                color="#111111",
+                ecolor="#555555",
+                elinewidth=0.9,
+                capsize=2,
+                markersize=4.2,
+                zorder=4,
+                label="Media ± 1σ por intervalo de s̄₁₀",
+            )
+
+        s_grid = np.linspace(max(0.15, float(np.min(s_all))), s_max_plot, 300)
+        p_lin = mod["global_lineal"]["popt"]
+        p_wei = mod["global_weidmann"]["popt"]
+        df_met = mod.get("df_metricas", pd.DataFrame())
+        r2_lin = float(
+            df_met.loc[(df_met["alcance"] == "GLOBAL") & (df_met["modelo"] == "Lineal"), "r2_ajuste_completo"].iloc[0]
+        ) if not df_met.empty else np.nan
+        r2_wei = float(
+            df_met.loc[(df_met["alcance"] == "GLOBAL") & (df_met["modelo"] == "Weidmann"), "r2_ajuste_completo"].iloc[0]
+        ) if not df_met.empty else np.nan
+
+        ax1.plot(
+            s_grid,
+            ModeladoMatematico.modelo_lineal(s_grid, *p_lin),
+            "--",
+            color="#d62728",
+            lw=2.2,
+            zorder=5,
+            label=f"Lineal: v = {p_lin[0]:.2f} + {p_lin[1]:.2f}·s̄₁₀ (R²={r2_lin:.3f})",
+        )
+        ax1.plot(
+            s_grid,
+            ModeladoMatematico.modelo_weidmann(s_grid, *p_wei),
+            "-",
+            color="#1f77b4",
+            lw=2.5,
+            zorder=6,
+            label=(
+                f"Weidmann: v₀={p_wei[0]:.2f} m/s, T={p_wei[1]:.2f} s, "
+                f"l={p_wei[2]:.2f} m (R²={r2_wei:.3f})"
+            ),
+        )
+        ax1.axhline(p_wei[0], color="#1f77b4", ls=":", lw=1.1, alpha=0.8, label=f"Asíntota v₀ = {p_wei[0]:.2f} m/s")
+        ax1.set_xlim(0.2, s_max_plot)
+        ax1.set_ylim(0.0, 2.5)
+        ax1.set_xlabel("Espaciamiento medio a K=10 vecinos s̄₁₀ (m)")
+        ax1.set_ylabel("Rapidez instantánea v (m/s)")
+        ax1.set_title("(A) Ajuste global sobre todos los ensayos (Lineal vs. Weidmann)")
+        ax1.legend(loc="lower right")
+
+        # Panel B: Curvas de tendencia empírica por régimen experimental
+        seleccion = self._seleccionar_representativos(experimentos, cantidad=4)
+        colores = ["#1f77b4", "#2ca02c", "#ff7f0e", "#d62728"]
+        for exp, col in zip(seleccion, colores):
+            sub_e = df_s.loc[df_s["experimento"] == exp.nombre]
+            if sub_e.empty:
+                continue
+            se_arr = sub_e["s_10_m"].to_numpy(dtype=np.float64)
+            ve_arr = sub_e["rapidez_ms"].to_numpy(dtype=np.float64)
+            ax2.scatter(se_arr[::15], ve_arr[::15], s=8, alpha=0.14, color=col, rasterized=True)
+
+            b_e = np.linspace(float(np.percentile(se_arr, 2)), float(np.percentile(se_arr, 98)), 14)
+            ib = np.digitize(se_arr, b_e) - 1
+            xc, yc = [], []
+            for j in range(len(b_e) - 1):
+                mj = ib == j
+                if np.sum(mj) >= 15:
+                    xc.append(0.5 * (b_e[j] + b_e[j + 1]))
+                    yc.append(float(np.mean(ve_arr[mj])))
+            if xc:
+                ax2.plot(
+                    xc,
+                    yc,
+                    "o-",
+                    color=col,
+                    lw=2.0,
+                    ms=4.5,
+                    label=f"{self._etiqueta_corta(exp.nombre)} (⟨s̄₁₀⟩={np.mean(se_arr):.2f} m)",
+                )
+
+        ax2.plot(
+            s_grid,
+            ModeladoMatematico.modelo_weidmann(s_grid, *p_wei),
+            "k--",
+            lw=1.8,
+            label="Curva Weidmann global",
+        )
+        ax2.set_xlim(0.2, s_max_plot)
+        ax2.set_ylim(0.0, 2.5)
+        ax2.set_xlabel("Espaciamiento medio a K=10 vecinos s̄₁₀ (m)")
+        ax2.set_ylabel("Rapidez instantánea v (m/s)")
+        ax2.set_title("(B) Comportamiento por régimen experimental frente al modelo global")
+        ax2.legend(loc="lower right")
+
+        fig.suptitle(
+            "Visualización 6: Relación espaciamiento local (s̄₁₀) frente a velocidad y curvas ajustadas",
+            fontsize=13,
+            fontweight="bold",
+        )
+        fig.savefig(ruta, dpi=self.DPI_EXPORTACION)
+        plt.close(fig)
+
+    # --- Visualización 7: Gráfico de residuos ---
+
+    def _vis_7_grafico_residuos(
+        self,
+        experimentos: list[Experimento],
+        resultados: ResultadoAnalisis,
+        contexto: ContextoPipeline,
+        ruta: Path,
+    ) -> None:
+        df_s = resultados.df_espaciamiento
+        if df_s.empty or "residuo_lineal_ms" not in df_s.columns:
+            return
+
+        fig, axes = plt.subplots(2, 2, figsize=(14.0, 8.2), constrained_layout=True)
+
+        s_all = df_s["s_10_m"].to_numpy(dtype=np.float64)
+        e_lin = df_s["residuo_lineal_ms"].to_numpy(dtype=np.float64)
+        e_wei = df_s["residuo_weidmann_ms"].to_numpy(dtype=np.float64)
+
+        s_max_plot = float(np.percentile(s_all, 99.5))
+        n_max_pts = 16000
+        if len(s_all) > n_max_pts:
+            idx_m = np.linspace(0, len(s_all) - 1, n_max_pts, dtype=int)
+            s_p, el_p, ew_p = s_all[idx_m], e_lin[idx_m], e_wei[idx_m]
+        else:
+            s_p, el_p, ew_p = s_all, e_lin, e_wei
+
+        bins_s = np.linspace(float(np.min(s_all)), s_max_plot, 26)
+        idx_b = np.digitize(s_all, bins_s) - 1
+
+        for col_idx, (e_full, e_plot, nombre_mod, color) in enumerate(
+            [
+                (e_lin, el_p, "Modelo Lineal", "#d62728"),
+                (e_wei, ew_p, "Modelo de Weidmann", "#1f77b4"),
+            ]
+        ):
+            ax_sc = axes[0][col_idx]
+            ax_hi = axes[1][col_idx]
+
+            ax_sc.scatter(
+                s_p,
+                e_plot,
+                s=6,
+                alpha=0.10,
+                color=color,
+                rasterized=True,
+                label="Residuos eᵢ = vᵢ - v̂ᵢ",
+            )
+            ax_sc.axhline(0.0, color="#111111", lw=1.4, ls="--", label="Referencia e = 0")
+
+            # Sesgo medio local y banda +-1 sigma por tramo de espaciamiento (heterocedasticidad)
+            bc, bm, bstd = [], [], []
+            for b in range(len(bins_s) - 1):
+                m = idx_b == b
+                if np.sum(m) >= 30:
+                    bc.append(0.5 * (bins_s[b] + bins_s[b + 1]))
+                    bm.append(float(np.mean(e_full[m])))
+                    bstd.append(float(np.std(e_full[m])))
+            if bc:
+                bc_a, bm_a, bstd_a = np.array(bc), np.array(bm), np.array(bstd)
+                ax_sc.plot(bc_a, bm_a, "o-", color="#111111", lw=1.8, ms=4, label="Sesgo medio local")
+                ax_sc.fill_between(
+                    bc_a,
+                    bm_a - bstd_a,
+                    bm_a + bstd_a,
+                    color="#333333",
+                    alpha=0.16,
+                    label="Banda ±1σ local",
+                )
+
+            rmse = float(np.sqrt(np.mean(e_full**2)))
+            ax_sc.set_xlim(0.2, s_max_plot)
+            ax_sc.set_ylim(-1.35, 1.35)
+            ax_sc.set_xlabel("Espaciamiento medio s̄₁₀ (m)")
+            ax_sc.set_ylabel("Residuo eᵢ = vᵢ - v̂ᵢ (m/s)")
+            ax_sc.set_title(f"Residuos vs. Espaciamiento — {nombre_mod} (RMSE={rmse:.4f} m/s)")
+            ax_sc.legend(loc="upper right")
+
+            # Fila inferior: distribución de residuos (simetría / sesgo)
+            ax_hi.hist(
+                e_full[(e_full >= -1.5) & (e_full <= 1.5)],
+                bins=60,
+                density=True,
+                color=color,
+                alpha=0.55,
+                edgecolor="white",
+            )
+            ax_hi.axvline(0.0, color="#111111", lw=1.4, ls="--")
+            ax_hi.axvline(float(np.mean(e_full)), color="#ff7f0e", lw=1.6, ls="-", label=f"Media={np.mean(e_full):.4f} m/s")
+            ax_hi.set_xlim(-1.35, 1.35)
+            ax_hi.set_xlabel("Residuo eᵢ (m/s)")
+            ax_hi.set_ylabel("Densidad")
+            ax_hi.set_title(f"Distribución de errores — {nombre_mod} (σ={np.std(e_full):.4f} m/s)")
+            ax_hi.legend(loc="upper right")
+
+        fig.suptitle(
+            "Visualización 7: Diagnóstico de residuos, sesgo sistemático y dispersión de los modelos",
             fontsize=13,
             fontweight="bold",
         )

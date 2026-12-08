@@ -8,3 +8,4 @@ venv/
 .mypy_cache/
 .DS_Store
 results/datos_validados/
+results/espaciamiento_vecinos_s10.csv

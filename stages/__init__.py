@@ -8,6 +8,7 @@ from .exportacion import ExportacionResultados
 from .individual import AnalisisIndividual
 from .preparacion import PreparacionTrayectorias
 from .visualizacion import GeneracionVisualizaciones
+from .modelado import ModeladoMatematico
 
 __all__ = [
     "AnalisisEspacial",
@@ -18,4 +19,5 @@ __all__ = [
     "ExportacionResultados",
     "GeneracionVisualizaciones",
     "PreparacionTrayectorias",
+    "ModeladoMatematico",
 ]

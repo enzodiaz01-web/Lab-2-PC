@@ -15,6 +15,7 @@ from stages import (
     ExportacionResultados,
     GeneracionVisualizaciones,
     PreparacionTrayectorias,
+    ModeladoMatematico,
 )
 
 
@@ -115,7 +116,7 @@ def main(argumentos: Sequence[str] | None = None) -> int:
         AnalisisEstadistico(),
         AnalisisEspacial(),
         ComparacionExperimentos(),
-        # Punto de inserción para Modelado Matemático con SciPy (Sección 7 / Vis. 6 y 7)
+        ModeladoMatematico(),
         GeneracionVisualizaciones(),
         ExportacionResultados(),
     ]

@@ -240,8 +240,133 @@ Mediante agregación 2D en NumPy ($32 \times 20$ celdas de $0.25 \times 0.25\tex
 \end{figure}
 
 % ==================== SECCIÓN 4 ====================
-\section{Modelado matemático}
-\textit{[Sección reservada para la integración del modelado espaciamiento--velocidad con \texttt{SciPy}: cálculo de $\bar{s}_{10}$ mediante \texttt{cKDTree}, ajuste y evaluación de los modelos lineal y de Weidmann con \texttt{curve\_fit}, análisis de incertidumbre, residuos, validación por bloques y Visualizaciones 6 y 7.]}
+\section{Modelado Matemático de la Relación Espaciamiento--Velocidad}
+
+Con el propósito de vincular el comportamiento microscópico individual con la dinámica colectiva del corredor peatonal, se formuló un modelo matemático continuo que relaciona el espaciamiento local disponible alrededor de cada peatón con su rapidez instantánea de desplazamiento. Todo el procesamiento espacial y de optimización no lineal se implementó mediante el módulo \texttt{stages/modelado.py} sobre el conjunto consolidado de los nueve ensayos experimentales ($N = 1\,906\,184$ observaciones instantáneas válidas dentro de la región central de interés).
+
+\subsection{Cálculo de Vecinos Más Cercanos ($K=10$) y Tratamiento de Bordes}
+
+Para cuantificar la disponibilidad espacial inmediata de cada peatón $i$ en el instante $t$, se define el espaciamiento medio a los $K = 10$ vecinos más cercanos como:
+\begin{equation}
+    \bar{s}_{10,i}(t) = \frac{1}{K} \sum_{k=1}^{K} d_{i,(k)}(t), \qquad d_{i,(k)}(t) = \sqrt{\bigl(x_i(t) - x_{(k)}(t)\bigr)^2 + \bigl(y_i(t) - y_{(k)}(t)\bigr)^2},
+\end{equation}
+donde $d_{i,(1)}(t) \le d_{i,(2)}(t) \le \dots \le d_{i,(K)}(t)$ corresponden a las distancias euclidianas bidimensionales ordenadas hacia los $K$ peatones distintos más próximos presentes en el mismo fotograma.
+
+La búsqueda de vecinos se ejecutó fotograma a fotograma mediante estructuras de partición espacial \texttt{scipy.spatial.cKDTree}, garantizando complejidad promedio $\mathcal{O}(N \log N)$ y emparejamiento exacto entre $\bar{s}_{10,i}(t)$ y la rapidez instantánea $v_i(t)$ del mismo individuo e instante. Respecto a la geometría del dominio experimental:
+\begin{itemize}
+    \item \textbf{Muros laterales sólidos ($y \in [0, 5]\,\text{m}$):} El corredor posee paredes físicas infranqueables en $y = 0\,\text{m}$ e $y = 5\,\text{m}$, por lo que no se aplican condiciones de contorno periódicas.
+    \item \textbf{Prevención de truncamiento longitudinal en $x = \pm 4\,\text{m}$:} Aunque el análisis estadístico se restringe a la región central de medición ($x \in [-4, 4]\,\text{m}$), el árbol \texttt{cKDTree} de cada fotograma se construyó incorporando a todos los peatones físicamente presentes dentro del corredor ($y \in [0, 5]\,\text{m}$). De este modo, los peatones situados cerca de las fronteras abiertas $x = \pm 4\,\text{m}$ conservan sus vecinos reales ubicados inmediatamente fuera de la ventana central, evitando sesgos artificiales por truncamiento de borde. En los escasos fotogramas de baja ocupación donde el número de vecinos disponibles es inferior a $10$, se promedia sobre los vecinos existentes exigiendo un mínimo de $K_{\min} = 3$.
+\end{itemize}
+
+\subsection{Formulación y Ajuste de los Modelos Lineal y de Weidmann}
+
+Sobre los pares empíricos $(\bar{s}_{10}, v)$ se contrastaron dos formulaciones funcionales mediante mínimos cuadrados no lineales (\texttt{scipy.optimize.curve\_fit}):
+
+\begin{enumerate}
+    \item \textbf{Modelo lineal de referencia:}
+    \begin{equation}
+        v_{\text{lin}}(\bar{s}_{10}) = a + b\,\bar{s}_{10},
+    \end{equation}
+    donde $a$ representa el intercepto cinemático y $b$ la sensibilidad lineal de la rapidez frente al espaciamiento.
+
+    \item \textbf{Modelo fundamental no lineal de Weidmann:}
+    \begin{equation}
+        v_{\text{Weidmann}}(\bar{s}_{10}) = v_0 \left[ 1 - \exp\!\left( \frac{l - \bar{s}_{10}}{v_0 T} \right) \right],
+    \end{equation}
+    cuyos parámetros poseen interpretación física directa: $v_0$ es la velocidad deseada en flujo libre ($\bar{s}_{10} \to \infty$), $T$ es el tiempo característico de reacción o brecha temporal segura, y $l$ corresponde al espaciamiento efectivo mínimo de detención ($v = 0$ cuando $\bar{s}_{10} = l$). Para asegurar estabilidad numérica y coherencia física durante la optimización, se empleó el vector inicial $\boldsymbol{\theta}_0 = [v_{0,\text{p95}},\, 0.5\,\text{s},\, l_{\text{p02}}]$ con cotas $v_0 \in [0.20, 3.50]\,\text{m/s}$, $T \in [0.05, 5.00]\,\text{s}$ y $l \in [0.05, 2.00]\,\text{m}$.
+\end{enumerate}
+
+A partir de la matriz de covarianza asintótica $\boldsymbol{\Sigma} = \text{Cov}(\hat{\boldsymbol{\theta}})$ entregada por \texttt{curve\_fit}, el error estándar e intervalo de confianza al $95\%$ de cada parámetro $\hat{\theta}_j$ se obtuvieron como:
+\begin{equation}
+    \text{SE}(\hat{\theta}_j) = \sqrt{\Sigma_{jj}}, \qquad \text{IC}_{95\%}(\hat{\theta}_j) = \hat{\theta}_j \pm 1.96\,\text{SE}(\hat{\theta}_j).
+\end{equation}
+
+\begin{table}[H]
+    \centering
+    \caption{Parámetros estimados, errores estándar ($\text{SE}$) e intervalos de confianza al $95\%$ para el ajuste global consolidado ($N = 1\,906\,184$ observaciones).}
+    \label{tab:parametros_modelos_global}
+    \begin{tabular}{llcccc}
+        \toprule
+        \textbf{Modelo} & \textbf{Parámetro} & \textbf{Unidad} & \textbf{Estimación} & \textbf{Error Estándar ($\text{SE}$)} & \textbf{$\text{IC}_{95\%}$} \\
+        \midrule
+        Lineal & $a$ & $\text{m/s}$ & $-0.248432$ & $0.000832$ & $[-0.250063,\; -0.246802]$ \\
+        Lineal & $b$ & $\text{s}^{-1}$ & $\phantom{-}0.803099$ & $0.000823$ & $[\phantom{-}0.801487,\; \phantom{-}0.804712]$ \\
+        \midrule
+        Weidmann & $v_0$ & $\text{m/s}$ & $\phantom{-}1.683296$ & $0.004134$ & $[\phantom{-}1.675194,\; \phantom{-}1.691399]$ \\
+        Weidmann & $T$ & $\text{s}$ & $\phantom{-}0.614902$ & $0.001209$ & $[\phantom{-}0.612531,\; \phantom{-}0.617272]$ \\
+        Weidmann & $l$ & $\text{m}$ & $\phantom{-}0.539273$ & $0.000522$ & $[\phantom{-}0.538250,\; \phantom{-}0.540296]$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Los valores estimados en el Cuadro~\ref{tab:parametros_modelos_global} exhiben alta precisión estadística y plena consistencia biomecánica: una rapidez deseada en flujo libre de $v_0 = 1.683\,\text{m/s}$, un tiempo de adaptación de $T = 0.615\,\text{s}$ y un espaciamiento mínimo efectivo de bloqueo de $l = 0.539\,\text{m}$ (coherente con el espacio corporal proyectado de un peatón en marcha).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{results/graficos/06_espaciamiento_vs_velocidad.png}
+    \caption{Relación empírica entre el espaciamiento medio a $K=10$ vecinos ($\bar{s}_{10}$) y la rapidez instantánea ($v$). \textbf{(A)} Nube global de observaciones, medias agrupadas por intervalo ($\pm 1\sigma$) y curvas ajustadas para los modelos Lineal y de Weidmann. \textbf{(B)} Trayectorias medias por régimen experimental contrastadas frente a la curva global de Weidmann.}
+    \label{fig:vis6_espaciamiento_velocidad}
+\end{figure}
+
+Como se aprecia en la Figura~\ref{fig:vis6_espaciamiento_velocidad}(A), el modelo de Weidmann reproduce fielmente la concavidad de las medias empíricas agrupadas a lo largo de todo el espectro de densidades: captura tanto el régimen de bloqueo severo ($\bar{s}_{10} \approx 0.54\,\text{m}$, donde $v \to 0$) como la saturación asintótica hacia $v_0 \approx 1.68\,\text{m/s}$ cuando el espaciamiento supera los $2.0\,\text{m}$. Por el contrario, el modelo lineal carece de cota superior y diverge monótonamente, sobreestimando la rapidez en régimen fluido y prediciendo velocidades negativas no físicas para $\bar{s}_{10} < 0.31\,\text{m}$.
+
+\subsection{Análisis de Error, Diagnóstico de Residuos e Identificabilidad}
+
+Para evaluar la calidad del ajuste se calcularon el error cuadrático medio ($\text{MSE} = \frac{1}{N}\sum_{i=1}^N e_i^2$), la raíz del error cuadrático medio ($\text{RMSE} = \sqrt{\text{MSE}}$) y el coeficiente de determinación ($R^2 = 1 - \sum e_i^2 / \sum (v_i - \bar{v})^2$), donde $e_i = v_i - \hat{v}_i$ denota el residuo instantáneo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{results/graficos/07_grafico_residuos.png}
+    \caption{Diagnóstico de residuos $e_i = v_i - \hat{v}_i$ frente al espaciamiento $\bar{s}_{10}$ y distribución marginal de errores para el modelo Lineal (izquierda) y el modelo de Weidmann (derecha), incluyendo el sesgo medio local y la banda móvil de $\pm 1\sigma$.}
+    \label{fig:vis7_residuos}
+\end{figure}
+
+El análisis diagnóstico de la Figura~\ref{fig:vis7_residuos} revela tres hallazgos fundamentales:
+\begin{itemize}
+    \item \textbf{Eliminación del sesgo estructural:} En el modelo lineal (panel superior izquierdo), el sesgo medio local describe una curva sistemática con sobreestimación en congestión extrema ($\bar{s}_{10} < 0.8\,\text{m}$), subestimación en el régimen intermedio ($\bar{s}_{10} \in [1.1, 1.8]\,\text{m}$, alcanzando $+0.15\,\text{m/s}$) y una fuerte deriva negativa en flujo libre ($\bar{s}_{10} > 2.0\,\text{m}$, llegando a $-0.32\,\text{m/s}$). En el modelo de Weidmann (panel superior derecho), el sesgo medio local permanece centrado alrededor de $e = 0$ en todo el dominio.
+    \item \textbf{Heterocedasticidad y variabilidad intrínseca:} La dispersión residual ($\pm 1\sigma$ local) no es constante: es reducida en alta congestión ($\sigma \approx 0.15\,\text{m/s}$, donde todos los peatones están restringidos por la multitud) y crece hacia régimen fluido ($\sigma \approx 0.42\,\text{m/s}$), reflejando las diferencias individuales de ritmo preferido de caminata. Esta variabilidad inter-individual natural explica por qué el $R^2$ instantáneo global alcanza $0.3699$ en Weidmann frente a $0.3332$ en el modelo lineal.
+    \item \textbf{Identificabilidad en ajustes por experimento aislado:} Al ajustar Weidmann de forma independiente dentro de un único ensayo con rango estrecho de espaciamientos (por ejemplo, \texttt{uni\_corr\_500\_01} en flujo libre o \texttt{uni\_corr\_500\_06}), la curva local es prácticamente plana o rectilínea. En dichas condiciones, los parámetros $(v_0, T, l)$ pierden identificabilidad conjunta (presentando altas correlaciones en $\text{Cov}(\hat{\boldsymbol{\theta}})$ o alcanzando las cotas de optimización), lo que demuestra la necesidad de calibrar el modelo fundamental combinando ensayos que cubran desde flujo libre hasta congestión severa.
+\end{itemize}
+
+\subsection{Validación Fuera de Muestra sin Fuga Temporal}
+
+Debido a que las observaciones consecutivas de una misma trayectoria están fuertemente autocorrelacionadas en el tiempo, una partición aleatoria convencional produciría fuga de información (\textit{data leakage}) y métricas optimistas. Para evaluar de forma rigurosa la capacidad de generalización, se implementaron dos protocolos independientes sin fuga:
+
+\begin{enumerate}
+    \item \textbf{Partición por bloques temporales contiguos ($75\% / 25\%$):} Cada ensayo se dividió cronológicamente reservando el primer $75\%$ de los fotogramas para estimación ($N_{\text{train}} = 1\,519\,671$) y el último $25\%$ contiguo como conjunto de prueba nunca visto ($N_{\text{test}} = 386\,513$).
+    \item \textbf{Validación cruzada entre experimentos independientes (\textit{Leave-One-Experiment-Out}):} Se ajustaron ambos modelos sobre ocho ensayos completos y se evaluó su error de predicción sobre el noveno ensayo íntegro reservado.
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \caption{Desempeño dentro de muestra y validación fuera de muestra (bloques temporales contiguos $75\%/25\%$ y validación cruzada entre experimentos independientes).}
+    \label{tab:metricas_validacion}
+    \begin{tabular}{lcccccc}
+        \toprule
+        & \multicolumn{3}{c}{\textbf{Modelo Lineal}} & \multicolumn{3}{c}{\textbf{Modelo de Weidmann}} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+        \textbf{Conjunto de Evaluación} & $\text{MSE}$ & $\text{RMSE}\;[\text{m/s}]$ & $R^2$ & $\text{MSE}$ & $\text{RMSE}\;[\text{m/s}]$ & $R^2$ \\
+        \midrule
+        Ajuste Global Completo ($N=1\,906\,184$) & $0.123641$ & $0.351626$ & $0.3332$ & $0.116830$ & $0.341804$ & $0.3699$ \\
+        Entrenamiento Temporal $75\%$ ($N=1\,519\,671$) & $0.125668$ & $0.354497$ & $0.3595$ & $0.119064$ & $0.345056$ & $0.3932$ \\
+        Prueba Temporal Contigua $25\%$ ($N=386\,513$) & $0.120230$ & $0.346742$ & $0.1545$ & $0.110994$ & $0.333157$ & $0.2194$ \\
+        \midrule
+        \multicolumn{7}{l}{\textit{Validación cruzada entre ensayos independientes (experimento completo reservado):}} \\
+        \texttt{uni\_corr\_500\_01} (Flujo libre, $N=12\,195$) & $1.137808$ & $1.066681$ & --- & $0.388777$ & $0.623520$ & --- \\
+        \texttt{uni\_corr\_500\_02} (Baja densidad, $N=130\,884$) & $0.133951$ & $0.365993$ & --- & $0.105435$ & $0.324707$ & --- \\
+        \texttt{uni\_corr\_500\_03} (Subcrítico, $N=128\,291$) & $0.239907$ & $0.489803$ & --- & $0.213417$ & $0.461971$ & --- \\
+        \texttt{uni\_corr\_500\_05} (Densidad media, $N=183\,936$) & $0.268227$ & $0.517906$ & --- & $0.263712$ & $0.513529$ & --- \\
+        \texttt{uni\_corr\_500\_09} (Alta congestión, $N=472\,787$) & $0.136974$ & $0.370100$ & --- & $0.114540$ & $0.338438$ & --- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Los resultados del Cuadro~\ref{tab:metricas_validacion} confirman la superioridad predictiva del modelo de Weidmann frente a la aproximación lineal:
+\begin{itemize}
+    \item En la \textbf{prueba temporal contigua ($25\%$ final)}, Weidmann reduce el $\text{MSE}$ en un $7.68\%$ (de $0.1202$ a $0.1110\,\text{m}^2/\text{s}^2$) y eleva el coeficiente de determinación fuera de muestra $R^2_{\text{test}}$ en un $+42.0\%$ relativo (pasando de $0.1545$ a $0.2194$).
+    \item En la \textbf{validación cruzada entre experimentos completos}, la ventaja de la formulación exponencial resulta decisiva al extrapolar hacia los extremos de densidad: al reservar el ensayo de flujo libre \texttt{uni\_corr\_500\_01}, el modelo lineal acumula un error $\text{RMSE} = 1.0667\,\text{m/s}$ debido a su extrapolación ilimitada, mientras que Weidmann acota el error a $\text{RMSE} = 0.6235\,\text{m/s}$ (una reducción del $41.55\%$). Asimismo, en el ensayo de máxima congestión (\texttt{uni\_corr\_500\_09}), Weidmann reduce el $\text{RMSE}$ fuera de muestra en un $8.56\%$ ($0.3384$ frente a $0.3701\,\text{m/s}$). En consecuencia, el modelo de Weidmann ofrece una representación físicamente consistente y estadísticamente superior para describir la relación espaciamiento--velocidad en corredores peatonales.
+\end{itemize}
+
 
 % ==================== SECCIÓN 5 ====================
 \section{Análisis de flujo y comparación de experimentos}
@@ -295,6 +420,7 @@ Entre los nueve experimentos, la velocidad media exhibe una correlación inversa
     \item Forschungszentrum Jülich. (2018). \textit{Pedestrian Dynamics Data Archive: Uni-directional Corridor Experiments (Corridor 500)}. \url{https://ped.fz-juelich.de/db/doku.php?id=corridor5}
     \item Harris, C. R., Millman, K. J., van der Walt, S. J., et al. (2020). Array programming with NumPy. \textit{Nature}, 585(7825), 357--362.
     \item Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. \textit{Computing in Science \& Engineering}, 9(3), 90--95.
+    \item Pérez Prieto, J. A. (2019). \textit{La librería científica Scipy}. Curso de Python para Astronomía, Instituto de Astrofísica de Canarias (IAC). \url{https://research.iac.es/sieinvens/python-course/scipy.html}
     \item McKinney, W. (2010). Data structures for statistical computing in Python. \textit{Proceedings of the 9th Python in Science Conference}, 56--61.
     \item Seyfried, A., Steffen, B., Klingsch, W., \& Boltes, M. (2005). The fundamental diagram of pedestrian movement revisited. \textit{Journal of Statistical Mechanics: Theory and Experiment}, 2005(10), P10002.
     \item Weidmann, U. (1993). \textit{Transporttechnik der Fußgänger}. Schriftenreihe des IVT Nr. 90, ETH Zürich.

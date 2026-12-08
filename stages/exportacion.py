@@ -176,6 +176,46 @@ class ExportacionResultados(EtapaPipeline[ResultadoAnalisis, None]):
                     float_format="%.5f",
                     lineterminator="\n",
                 )
+        # 2B. Tablas de vecinos cercanos y modelado matemático con SciPy (Sección 7)
+        if not resultados.df_espaciamiento.empty:
+            resultados.df_espaciamiento.to_csv(
+                ruta_salida / "espaciamiento_vecinos_s10.csv",
+                index=False,
+                float_format="%.5f",
+                lineterminator="\n",
+            )
+
+        if resultados.resultados_modelos:
+            df_params = resultados.resultados_modelos.get("df_parametros", pd.DataFrame())
+            if isinstance(df_params, pd.DataFrame) and not df_params.empty:
+                df_params.to_csv(
+                    ruta_salida / "modelos_parametros.csv",
+                    index=False,
+                    float_format="%.6f",
+                    lineterminator="\n",
+                )
+
+            df_met = resultados.resultados_modelos.get("df_metricas", pd.DataFrame())
+            if isinstance(df_met, pd.DataFrame) and not df_met.empty:
+                df_met.to_csv(
+                    ruta_salida / "modelos_metricas.csv",
+                    index=False,
+                    float_format="%.6f",
+                    lineterminator="\n",
+                )
+
+            df_val_exp = resultados.resultados_modelos.get(
+                "df_validacion_experimentos", pd.DataFrame()
+            )
+            if isinstance(df_val_exp, pd.DataFrame) and not df_val_exp.empty:
+                df_val_exp.to_csv(
+                    ruta_salida / "modelos_validacion_experimentos.csv",
+                    index=False,
+                    float_format="%.6f",
+                    lineterminator="\n",
+                )
+
+        
 
         # 3. Exportación de JSON comparativo y configuración reproducible de ejecución
         self._escribir_json(ruta_salida / "comparacion.json", resultados.comparacion)
