@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-08T22:37:42.644855+00:00",
+  "timestamp_utc": "2026-12-08T23:44:41.147695+00:00",
   "parametros_contexto": {
     "ruta_entrada": "data",
     "ruta_salida": "results",
@@ -22,21 +22,21 @@
     "exportar_observaciones_validadas": true
   },
   "entorno": {
-    "python": "3.12.3",
-    "plataforma": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
-    "numpy": "1.26.4",
-    "pandas": "2.1.4",
-    "matplotlib": "3.6.3",
-    "scipy": "1.11.4"
+    "python": "3.12.10",
+    "plataforma": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "scipy": "1.18.1"
   },
   "archivos_graficos_generados": [
-    "results/graficos/01_trayectorias_espaciales.png",
-    "results/graficos/02_histograma_velocidades.png",
-    "results/graficos/03_boxplot_velocidades_experimento.png",
-    "results/graficos/04_serie_temporal_velocidad_suavizado.png",
-    "results/graficos/05_mapa_calor_espacial.png",
-    "results/graficos/06_espaciamiento_vs_velocidad.png",
-    "results/graficos/07_grafico_residuos.png",
-    "results/graficos/08_comparacion_flujo_densidad.png"
+    "results\\graficos\\01_trayectorias_espaciales.png",
+    "results\\graficos\\02_histograma_velocidades.png",
+    "results\\graficos\\03_boxplot_velocidades_experimento.png",
+    "results\\graficos\\04_serie_temporal_velocidad_suavizado.png",
+    "results\\graficos\\05_mapa_calor_espacial.png",
+    "results\\graficos\\06_espaciamiento_vs_velocidad.png",
+    "results\\graficos\\07_grafico_residuos.png",
+    "results\\graficos\\08_comparacion_flujo_densidad.png"
   ]
 }

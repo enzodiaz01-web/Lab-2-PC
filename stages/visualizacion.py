@@ -364,7 +364,7 @@ class GeneracionVisualizaciones(EtapaPipeline[ResultadoAnalisis, ResultadoAnalis
 
         bp2 = ax2.boxplot(
             datos_peatones,
-            labels=etiquetas,
+            tick_labels=etiquetas,
             showmeans=True,
             patch_artist=True,
             flierprops={"marker": "o", "markersize": 3.0, "alpha": 0.5, "markeredgecolor": "#9467bd"},

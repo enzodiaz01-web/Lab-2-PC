@@ -215,8 +215,6 @@ class ExportacionResultados(EtapaPipeline[ResultadoAnalisis, None]):
                     lineterminator="\n",
                 )
 
-        
-
         # 3. Exportación de JSON comparativo y configuración reproducible de ejecución
         self._escribir_json(ruta_salida / "comparacion.json", resultados.comparacion)
         config_reproducible = {

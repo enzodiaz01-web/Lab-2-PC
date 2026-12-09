@@ -17,8 +17,11 @@ class ModeladoMatematico(EtapaPipeline[ResultadoAnalisis, ResultadoAnalisis]):
     """Calcula s_10 mediante cKDTree y ajusta/evalúa los modelos Lineal y de Weidmann."""
 
     K_VECINOS: int = 10
-    MIN_VECINOS_VALIDOS: int = 3
     FRACCION_TRAIN_TEMPORAL: float = 0.75
+    RAPIDEZ_MAXIMA_FISICA_MS: float = 5.0
+    COTAS_LINEAL: tuple[list[float], list[float]] = ([-2.0, -2.0], [5.0, 5.0])
+    COTAS_WEIDMANN: tuple[list[float], list[float]] = ([0.5, 0.1, 0.1], [2.5, 5.0, 1.0])
+    TOLERANCIA_COTA_RELATIVA: float = 1e-3
 
     # --- Definición matemática de los modelos (Secciones 7.2 y 7.3) ---
 
@@ -112,6 +115,10 @@ class ModeladoMatematico(EtapaPipeline[ResultadoAnalisis, ResultadoAnalisis]):
                 exp.resultados_colectivos["s10_mediana_m"] = float(sub_e["s_10_m"].median())
                 exp.resultados_colectivos["s10_std_m"] = float(sub_e["s_10_m"].std())
 
+        self._integrar_en_comparacion(
+            resultados, df_espaciamiento, filas_parametros, filas_metricas, filas_validacion_exp
+        )
+
         resultados.resultados_modelos = {
             "df_parametros": pd.DataFrame(filas_parametros),
             "df_metricas": pd.DataFrame(filas_metricas),
@@ -125,6 +132,78 @@ class ModeladoMatematico(EtapaPipeline[ResultadoAnalisis, ResultadoAnalisis]):
             ),
         }
         return resultados
+
+    def _integrar_en_comparacion(
+        self,
+        resultados: ResultadoAnalisis,
+        df_espaciamiento: pd.DataFrame,
+        filas_parametros: list[dict[str, Any]],
+        filas_metricas: list[dict[str, Any]],
+        filas_validacion_exp: list[dict[str, Any]],
+    ) -> None:
+        resumen = (
+            df_espaciamiento.groupby("experimento", sort=False)["s_10_m"]
+            .agg(
+                s10_medio_m="mean",
+                s10_mediana_m="median",
+                s10_std_m="std",
+                s10_p10_m=lambda x: x.quantile(0.10),
+                s10_p90_m=lambda x: x.quantile(0.90),
+                n_pares_s10_v="size",
+            )
+            .reset_index()
+        )
+
+        df_met = pd.DataFrame(filas_metricas)
+        if not df_met.empty:
+            df_met = df_met.loc[df_met["alcance"] != "GLOBAL"]
+            for modelo, sufijo in (("Lineal", "lineal"), ("Weidmann", "weidmann")):
+                sub = df_met.loc[df_met["modelo"] == modelo].set_index("alcance")
+                resumen[f"r2_ajuste_{sufijo}"] = resumen["experimento"].map(
+                    sub["r2_ajuste_completo"]
+                )
+                resumen[f"rmse_test_temporal_{sufijo}"] = resumen["experimento"].map(
+                    sub["rmse_test_temporal"]
+                )
+
+        df_par = pd.DataFrame(filas_parametros)
+        if not df_par.empty:
+            wei = df_par.loc[
+                (df_par["modelo"] == "Weidmann") & (df_par["alcance"] != "GLOBAL")
+            ]
+            for nombre in ("v0", "T", "l"):
+                sub = wei.loc[wei["parametro"] == nombre].set_index("alcance")
+                resumen[f"weidmann_{nombre}"] = resumen["experimento"].map(sub["estimacion"])
+            validez = wei.groupby("alcance")["covarianza_valida"].all()
+            resumen["weidmann_ajuste_identificable"] = resumen["experimento"].map(validez)
+
+        df_loeo = pd.DataFrame(filas_validacion_exp)
+        if not df_loeo.empty:
+            sub = df_loeo.set_index("experimento_reservado")
+            resumen["rmse_loeo_lineal"] = resumen["experimento"].map(sub["rmse_test_lineal"])
+            resumen["rmse_loeo_weidmann"] = resumen["experimento"].map(sub["rmse_test_weidmann"])
+
+        df_comp = resultados.df_comparacion_experimentos
+        if df_comp.empty:
+            return
+        columnas_previas = [c for c in resumen.columns if c != "experimento" and c in df_comp]
+        df_comp = df_comp.drop(columns=columnas_previas).merge(
+            resumen, on="experimento", how="left"
+        )
+        resultados.df_comparacion_experimentos = df_comp
+
+        s10 = df_comp["s10_medio_m"].to_numpy(dtype=np.float64)
+        vel = df_comp["vel_peaton_media_ms"].to_numpy(dtype=np.float64)
+        rho = df_comp["densidad_media_pm2"].to_numpy(dtype=np.float64)
+        validos = np.isfinite(s10)
+        resultados.comparacion["s10_medio_global_m"] = float(np.nanmean(s10))
+        if np.count_nonzero(validos) >= 3:
+            resultados.comparacion["correlacion_s10_velocidad_entre_experimentos"] = float(
+                np.corrcoef(s10[validos], vel[validos])[0, 1]
+            )
+            resultados.comparacion["correlacion_s10_densidad_entre_experimentos"] = float(
+                np.corrcoef(s10[validos], rho[validos])[0, 1]
+            )
 
     # --- Sección 7.1: Vecinos más cercanos (K=10) respetando geometría y bordes ---
 
@@ -165,11 +244,11 @@ class ModeladoMatematico(EtapaPipeline[ResultadoAnalisis, ResultadoAnalisis]):
         for ini, fin in zip(inicios, fines):
             n_en_frame = fin - ini
             # Solo consultar cKDTree si hay al menos un peatón en el ROI central y suficientes vecinos
-            if n_en_frame <= self.MIN_VECINOS_VALIDOS or not np.any(en_roi[ini:fin]):
+            if n_en_frame < self.K_VECINOS + 1 or not np.any(en_roi[ini:fin]):
                 continue
 
             pts_frame = coords[ini:fin]
-            k_consulta = min(self.K_VECINOS + 1, n_en_frame)
+            k_consulta = self.K_VECINOS + 1
             arbol = cKDTree(pts_frame)
             distancias, _ = arbol.query(pts_frame, k=k_consulta)
 
@@ -195,7 +274,8 @@ class ModeladoMatematico(EtapaPipeline[ResultadoAnalisis, ResultadoAnalisis]):
             & (s10_arr > 0.0)
             & np.isfinite(rapidez)
             & (rapidez >= 0.0)
-            & (k_usado_arr >= self.MIN_VECINOS_VALIDOS)
+            & (rapidez <= self.RAPIDEZ_MAXIMA_FISICA_MS)
+            & (k_usado_arr == self.K_VECINOS)
         )
         sub_valido = df_fisico.loc[
             mask_valido,
@@ -268,6 +348,7 @@ class ModeladoMatematico(EtapaPipeline[ResultadoAnalisis, ResultadoAnalisis]):
                         "error_estandar": float(se[j]),
                         "ic95_inferior": float(ic_inf[j]),
                         "ic95_superior": float(ic_sup[j]),
+                        "en_cota": bool(res_full["en_cota"][j]),
                         "covarianza_valida": bool(res_full["cov_valida"]),
                         "n_observaciones": int(len(s_full)),
                     }
@@ -319,27 +400,26 @@ class ModeladoMatematico(EtapaPipeline[ResultadoAnalisis, ResultadoAnalisis]):
                 s,
                 v,
                 p0=[0.1, 0.5],
-                bounds=([-2.0, -2.0], [5.0, 5.0]),
+                bounds=self.COTAS_LINEAL,
                 maxfev=10000,
             )
-            return self._extraer_incertidumbre(popt, pcov)
+            return self._extraer_incertidumbre(popt, pcov, self.COTAS_LINEAL)
         except Exception as exc:
             return {
                 "popt": np.array([float(np.mean(v)), 0.0]),
                 "se": np.array([np.nan, np.nan]),
                 "ic_inf": np.array([np.nan, np.nan]),
                 "ic_sup": np.array([np.nan, np.nan]),
+                "en_cota": np.array([False, False]),
                 "cov_valida": False,
                 "error": str(exc),
             }
 
     def _ajustar_weidmann(self, s: np.ndarray, v: np.ndarray) -> dict[str, Any]:
         """Estima v0, T y l con cotas físicas y manejo de errores en curve_fit."""
-        v0_init = float(np.clip(np.percentile(v, 95), 0.8, 2.5))
+        v0_init = float(np.clip(np.percentile(v, 95), 0.8, 2.4))
         l_init = float(np.clip(np.percentile(s, 2), 0.15, 0.6))
         p0 = [v0_init, 0.5, l_init]
-        bounds_inf = [0.20, 0.05, 0.05]
-        bounds_sup = [3.50, 5.00, 2.00]
 
         try:
             popt, pcov = curve_fit(
@@ -347,31 +427,41 @@ class ModeladoMatematico(EtapaPipeline[ResultadoAnalisis, ResultadoAnalisis]):
                 s,
                 v,
                 p0=p0,
-                bounds=(bounds_inf, bounds_sup),
+                bounds=self.COTAS_WEIDMANN,
                 maxfev=20000,
             )
-            return self._extraer_incertidumbre(popt, pcov)
+            return self._extraer_incertidumbre(popt, pcov, self.COTAS_WEIDMANN)
         except Exception as exc:
             return {
                 "popt": np.array(p0, dtype=np.float64),
                 "se": np.array([np.nan, np.nan, np.nan]),
                 "ic_inf": np.array([np.nan, np.nan, np.nan]),
                 "ic_sup": np.array([np.nan, np.nan, np.nan]),
+                "en_cota": np.array([False, False, False]),
                 "cov_valida": False,
                 "error": str(exc),
             }
 
-    @staticmethod
-    def _extraer_incertidumbre(popt: np.ndarray, pcov: np.ndarray) -> dict[str, Any]:
+    def _extraer_incertidumbre(
+        self,
+        popt: np.ndarray,
+        pcov: np.ndarray,
+        cotas: tuple[list[float], list[float]],
+    ) -> dict[str, Any]:
         """Calcula SE(theta_j) = sqrt(Cov(theta)_jj) e IC_95% = theta_j +- 1.96 * SE(theta_j)."""
         diag = np.diag(pcov) if pcov is not None else np.full_like(popt, np.nan)
-        cov_valida = bool(np.all(np.isfinite(diag)) and np.all(diag >= 0.0))
+        inf = np.asarray(cotas[0], dtype=np.float64)
+        sup = np.asarray(cotas[1], dtype=np.float64)
+        tol = self.TOLERANCIA_COTA_RELATIVA * (sup - inf)
+        en_cota = (np.abs(popt - inf) <= tol) | (np.abs(sup - popt) <= tol)
+        cov_valida = bool(
+            np.all(np.isfinite(diag)) and np.all(diag >= 0.0) and not np.any(en_cota)
+        )
+        se = np.sqrt(np.where(np.isfinite(diag) & (diag >= 0.0), diag, np.nan))
         if cov_valida:
-            se = np.sqrt(diag)
             ic_inf = popt - 1.96 * se
             ic_sup = popt + 1.96 * se
         else:
-            se = np.full_like(popt, np.nan)
             ic_inf = np.full_like(popt, np.nan)
             ic_sup = np.full_like(popt, np.nan)
         return {
@@ -380,6 +470,7 @@ class ModeladoMatematico(EtapaPipeline[ResultadoAnalisis, ResultadoAnalisis]):
             "se": se,
             "ic_inf": ic_inf,
             "ic_sup": ic_sup,
+            "en_cota": en_cota,
             "cov_valida": cov_valida,
         }
 
