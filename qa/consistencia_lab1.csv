@@ -1,0 +1,34 @@
+tabla,columna,ajuste_fps,n_comparados,n_difieren,error_relativo_max,experimentos_con_diferencia,estado,causa
+resumen_experimentos.csv,num_peatones,ninguno,9,0,0.000e+00,,coincide,
+resumen_experimentos.csv,velocidad_media,x 25/FPS,9,0,3.934e-16,,coincide,
+resumen_experimentos.csv,densidad_media,ninguno,9,3,3.573e-02,04;05;09,difiere,"Lab 2 excluye registros fuera del ancho físico y en [0, 5] m"
+resumen_experimentos.csv,flujo_peatonal,x 25/FPS,9,0,1.408e-16,,coincide,
+resumen_experimentos.csv,distancia_media,ninguno,9,0,6.854e-16,,coincide,
+resumen_experimentos.csv,tiempo_medio,x FPS/25,9,0,0.000e+00,,coincide,
+resumen_experimentos.csv,eficiencia_media,ninguno,9,0,5.891e-16,,coincide,
+resumen_experimentos.csv,flujo_especifico_teorico,x 25/FPS,9,3,3.573e-02,04;05;09,difiere,Hereda la diferencia de densidad_media
+resultados_individuales.csv,x_inicial,ninguno,6898,0,0.000e+00,,coincide,
+resultados_individuales.csv,y_inicial,ninguno,6898,0,0.000e+00,,coincide,
+resultados_individuales.csv,x_final,ninguno,6898,0,0.000e+00,,coincide,
+resultados_individuales.csv,y_final,ninguno,6898,0,0.000e+00,,coincide,
+resultados_individuales.csv,tiempo_total,x FPS/25,6898,0,0.000e+00,,coincide,
+resultados_individuales.csv,distancia_total,ninguno,6898,0,9.334e-15,,coincide,
+resultados_individuales.csv,desplazamiento,ninguno,6898,0,2.036e-16,,coincide,
+resultados_individuales.csv,velocidad_media,x 25/FPS,6898,0,9.504e-15,,coincide,
+resultados_individuales.csv,eficiencia,ninguno,6898,0,9.322e-15,,coincide,
+resultados_individuales.csv,velocidad_maxima,x 25/FPS,6898,0,2.220e-16,,coincide,
+resultados_individuales.csv,cant_detenciones,ninguno,6898,3227,1.000e+00,01;03;04;05;06;07;08;09,difiere,Umbral de 0.2 m/s aplicado a velocidades con FPS corregido
+resultados_individuales.csv,tiempo_detenido_s,x FPS/25,6898,3290,1.000e+00,01;03;04;05;06;07;08;09,difiere,Umbral de 0.2 m/s aplicado a velocidades con FPS corregido
+resultados_individuales.csv,porcentaje_detenido,ninguno,6898,3290,1.000e+00,01;03;04;05;06;07;08;09,difiere,Umbral de 0.2 m/s aplicado a velocidades con FPS corregido
+densidad_flujo.csv,area_referencia_m2,ninguno,9,0,0.000e+00,,coincide,
+densidad_flujo.csv,densidad_media,ninguno,9,3,3.573e-02,04;05;09,difiere,"Lab 2 excluye registros fuera del ancho físico y en [0, 5] m"
+densidad_flujo.csv,densidad_maxima,ninguno,9,1,1.020e-02,05,difiere,"Lab 2 excluye registros fuera del ancho físico y en [0, 5] m"
+densidad_flujo.csv,correlacion_densidad_velocidad,ninguno,9,9,4.601e-01,01;02;03;04;05;06;07;08;09,difiere,"Exclusión y en [0, 5] m y rapidez por diferencias hacia adelante"
+densidad_flujo.csv,peatones_cruzan_linea,ninguno,9,0,0.000e+00,,coincide,
+densidad_flujo.csv,intervalo_flujo_s,x FPS/25,9,0,0.000e+00,,coincide,
+densidad_flujo.csv,flujo_peatonal,x 25/FPS,9,0,1.408e-16,,coincide,
+densidad_flujo.csv,flujo_especifico,x 25/FPS,9,0,1.593e-16,,coincide,
+resultados_zonas.csv,peatones,ninguno,36,0,0.000e+00,,coincide,
+resultados_zonas.csv,velocidad_media,x 25/FPS,36,0,2.217e-16,,coincide,
+resultados_zonas.csv,tiempo_medio,x FPS/25,36,0,1.043e-14,,coincide,
+resultados_zonas.csv,velocidad_relativa,ninguno,36,0,3.462e-16,,coincide,

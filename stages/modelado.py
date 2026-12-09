@@ -153,6 +153,16 @@ class ModeladoMatematico(EtapaPipeline[ResultadoAnalisis, ResultadoAnalisis]):
             )
             .reset_index()
         )
+        sesgos = (
+            df_espaciamiento.groupby("experimento", sort=False)
+            .agg(
+                rapidez_media_pares_ms=("rapidez_ms", "mean"),
+                sesgo_medio_global_lineal_ms=("residuo_lineal_ms", "mean"),
+                sesgo_medio_global_weidmann_ms=("residuo_weidmann_ms", "mean"),
+            )
+            .reset_index()
+        )
+        resumen = resumen.merge(sesgos, on="experimento", how="left")
 
         df_met = pd.DataFrame(filas_metricas)
         if not df_met.empty:
@@ -203,6 +213,15 @@ class ModeladoMatematico(EtapaPipeline[ResultadoAnalisis, ResultadoAnalisis]):
             )
             resultados.comparacion["correlacion_s10_densidad_entre_experimentos"] = float(
                 np.corrcoef(s10[validos], rho[validos])[0, 1]
+            )
+            positivos = validos & (rho > 0)
+            escala = s10[positivos] * np.sqrt(rho[positivos])
+            resultados.comparacion["s10_por_raiz_densidad_media"] = float(np.mean(escala))
+            resultados.comparacion["s10_por_raiz_densidad_cv"] = float(
+                np.std(escala, ddof=1) / np.mean(escala)
+            )
+            resultados.comparacion["correlacion_s10_inversa_raiz_densidad"] = float(
+                np.corrcoef(s10[positivos], 1.0 / np.sqrt(rho[positivos]))[0, 1]
             )
 
     # --- Sección 7.1: Vecinos más cercanos (K=10) respetando geometría y bordes ---

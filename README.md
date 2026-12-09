@@ -14,7 +14,7 @@
 
 Extensión modular y reproducible del pipeline científico desarrollado en el **Laboratorio 1** para el análisis cuantitativo de dinámica peatonal sobre los 9 experimentos en corredor cerrado del *Forschungszentrum Jülich* (`uni_corr_500_01` a `uni_corr_500_09`, ~2.65 millones de observaciones registradas con PeTrack).
 
-El sistema conserva la arquitectura orientada a objetos basada en etapas desacopladas (`EtapaPipeline`, `Pipeline`, `ContextoPipeline`) e incorpora procesamiento tabular con **Pandas**, cálculos cinemáticos y espaciales vectorizados con **NumPy**, análisis estadístico descriptivo, identificación y clasificación de valores atípicos mediante **IQR**, suavizado temporal por media móvil causal, evaluación de flujo de cruce ($J = N/\Delta t$) frente a la relación fundamental ($q = \rho v$), generación automática de visualizaciones científicas con **Matplotlib** y exportación reproducible desde línea de comandos en Linux.
+El sistema conserva la arquitectura orientada a objetos basada en etapas desacopladas (`EtapaPipeline`, `Pipeline`, `ContextoPipeline`) e incorpora procesamiento tabular con **Pandas**, cálculos cinemáticos y espaciales vectorizados con **NumPy**, análisis estadístico descriptivo, identificación y clasificación de valores atípicos mediante **IQR**, suavizado temporal por media móvil causal, evaluación de flujo de cruce ($J = N/\Delta t$) frente a la relación fundamental ($q = \rho v$), cálculo del espaciamiento local $ar{s}_{10}$ con `scipy.spatial.cKDTree`, ajuste y validación de los modelos lineal y de Weidmann con `scipy.optimize.curve_fit`, generación automática de visualizaciones científicas con **Matplotlib** y exportación reproducible desde línea de comandos en Linux.
 
 ---
 
@@ -38,9 +38,11 @@ El sistema conserva la arquitectura orientada a objetos basada en etapas desacop
 │   ├── estadistica.py              # Estadísticos descriptivos, clasificación IQR y media móvil causal
 │   ├── espacial.py                 # Grillas 2D NumPy (ocupación vs. densidad), flujo J(t) y q = rho*v
 │   ├── colectivo.py                # Síntesis y comparación cuantitativa inter-experimento
+│   ├── modelado.py                 # Vecinos K=10 (cKDTree), ajustes Lineal/Weidmann, IC95% y validación
 │   ├── visualizacion.py            # Generación automática de visualizaciones científicas (Matplotlib)
 │   └── exportacion.py              # Exportación de tablas CSV, configuración JSON y datos validados
 ├── informe/                        # Redacción técnica del informe (LaTeX y Markdown)
+├── qa/                             # Control de calidad: consistencia numérica frente al Laboratorio 1
 ├── results/                        # Artefactos y gráficos generados automáticamente por el pipeline
 ├── requirements.txt                # Declaración explícita de dependencias científicas
 └── main.py                         # Interfaz de línea de comandos (CLI) con argparse
@@ -121,7 +123,23 @@ python3 main.py \
 | `series_temporales_experimentos.csv` | Evolución por frame de $\rho(t)$, $v(t)$ y flujo específico fundamental $q(t) = \rho(t)v(t)$. |
 | `evolucion_flujo_temporal.csv` | Evolución por ventanas de flujo de cruce $J(t) = N/\Delta t$ y variables simultáneas en ROI. |
 | `mapas_calor_espaciales.csv` | Cuadrícula 2D con frecuencia acumulada de observaciones, densidad instantánea media y velocidad. |
-| `comparacion_experimentos.csv` | Tabla síntesis multi-experimento de velocidad, dispersión, densidad, eficiencia y flujo. |
+| `comparacion_experimentos.csv` | Tabla síntesis multi-experimento de velocidad, dispersión, densidad, eficiencia, flujo, $ar{s}_{10}$ y resultados de los modelos por experimento. |
+| `espaciamiento_vecinos_s10.csv` | Pares $(ar{s}_{10}, v)$ por peatón y frame con predicciones y residuos de ambos modelos (no versionado por tamaño). |
+| `modelos_parametros.csv` | Parámetros estimados, error estándar, $IC_{95\%}$ y bandera `en_cota` (global y por experimento). |
+| `modelos_metricas.csv` | MSE, RMSE y $R^2$ en ajuste completo, entrenamiento y prueba temporal (75/25). |
+| `modelos_validacion_experimentos.csv` | Validación dejando un experimento completo fuera (requiere al menos 3 experimentos). |
 | `resumen_experimentos.csv`, `densidad_flujo.csv`, `resultados_zonas.csv`, `comparacion.json` | Reportes compatibles con la estructura base del Laboratorio 1. |
 | `configuracion_ejecucion.json` | Metadatos de reproducibilidad (parámetros CLI, versiones de bibliotecas y rutas generadas). |
 | `graficos/01_*.png` .. `08_*.png` | Visualizaciones científicas generadas automáticamente con Matplotlib. |
+
+---
+
+## Control de Calidad y Consistencia con el Laboratorio 1
+
+La carpeta `qa/` contiene una copia de los resultados del Laboratorio 1 (`qa/referencia_lab1/`) y un script que los compara con los del Laboratorio 2, reescalando las magnitudes que dependen del tiempo (el Laboratorio 1 usaba 25 FPS para todos los archivos):
+
+```bash
+python3 qa/consistencia_lab1.py
+```
+
+El detalle queda en `qa/consistencia_lab1.csv`. El script termina con código distinto de cero si aparece alguna diferencia sin causa documentada. Las diferencias esperadas son tres: la densidad en `04`, `05` y `09` (el Laboratorio 2 excluye registros fuera del ancho físico del corredor), las detenciones (el umbral de 0.2 m/s se aplica a velocidades con el FPS corregido) y la correlación densidad--velocidad.

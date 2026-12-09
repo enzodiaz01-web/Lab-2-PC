@@ -18,5 +18,8 @@
   "experimento_mayor_flujo": "uni_corr_500_03",
   "s10_medio_global_m": 1.2197884377098906,
   "correlacion_s10_velocidad_entre_experimentos": 0.9120710586423733,
-  "correlacion_s10_densidad_entre_experimentos": -0.9017979210401939
+  "correlacion_s10_densidad_entre_experimentos": -0.9017979210401939,
+  "s10_por_raiz_densidad_media": 1.3091656473531774,
+  "s10_por_raiz_densidad_cv": 0.02662214177523648,
+  "correlacion_s10_inversa_raiz_densidad": 0.999624702892364
 }

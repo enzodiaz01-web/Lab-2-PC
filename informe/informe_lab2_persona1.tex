@@ -80,7 +80,7 @@ En este contexto, el presente trabajo extiende el sistema anterior hacia un \tex
 
 \subsection{Descripción experimental y hallazgo sobre frecuencias de muestreo}
 
-El análisis se sustenta en los nueve ensayos \texttt{uni\_corr\_500\_01} a \texttt{uni\_corr\_500\_09} del repositorio del \textit{Forschungszentrum Jülich} (2018), realizados en un corredor cerrado de $18.0\text{ m}$ de largo por $W = 5.0\text{ m}$ de ancho ($y \in [0.0, 5.0]\text{ m}$), con una región central de medición (ROI) de $8.0\text{ m} \times 5.0\text{ m}$ ($x \in [-4.0, 4.0]\text{ m}$, $A = 40.0\text{ m}^2$). La densidad operacional fue modulada variando los anchos de entrada ($b_1$) y salida ($b_2$), alternando el sentido longitudinal de marcha entre ensayos consecutivos.
+El análisis se sustenta en los nueve ensayos \texttt{uni\_corr\_500\_01} a \texttt{uni\_corr\_500\_09} del repositorio del \textit{Forschungszentrum Jülich} (2013), realizados en un corredor cerrado de $18.0\text{ m}$ de largo por $W = 5.0\text{ m}$ de ancho ($y \in [0.0, 5.0]\text{ m}$), con una región central de medición (ROI) de $8.0\text{ m} \times 5.0\text{ m}$ ($x \in [-4.0, 4.0]\text{ m}$, $A = 40.0\text{ m}^2$). La densidad operacional fue modulada variando los anchos de entrada ($b_1$) y salida ($b_2$), alternando el sentido longitudinal de marcha entre ensayos consecutivos.
 
 Cada archivo PeTrack contiene encabezados precedidos por \texttt{\#} y cinco columnas numéricas (\texttt{id}, \texttt{frame}, \texttt{x}, \texttt{y}, \texttt{z} en metros). Durante la implementación del parseo automático de encabezados en \texttt{CargaExperimentos}, se identificó una heterogeneidad crítica de muestreo respecto del Laboratorio 1: ocho de los nueve ensayos (\texttt{01} y \texttt{03}--\texttt{09}) declaran explícitamente \texttt{\# framerate: 16 fps} ($\Delta t = 0.0625\text{ s}$), mientras que únicamente \texttt{uni\_corr\_500\_02} fue registrado a \texttt{25 fps} ($\Delta t = 0.0400\text{ s}$, con altura fija $z = 1.760\text{ m}$). En el Laboratorio 1, al aplicarse un valor uniforme de $25\text{ FPS}$, las velocidades y flujos de ocho ensayos quedaron escalados por un factor $25/16 = 1.5625$. La extracción automática del \texttt{framerate} nativo de cada archivo corrige la velocidad libre de \texttt{Exp 01} desde $2.28\text{ m/s}$ a $1.46\text{ m/s}$ y restablece la consistencia física monótona entre los nueve experimentos (Cuadro~\ref{tab:validacion}).
 
@@ -93,24 +93,24 @@ Cada archivo PeTrack contiene encabezados precedidos por \texttt{\#} y cinco col
 \toprule
 \textbf{Experimento} & \textbf{FPS} & \textbf{Sentido} & $b_1$ (m) & $b_2$ (m) & \textbf{Crudos} & \textbf{Excl. $z\le 0$} & \textbf{Válidos} & \textbf{Peatones} & \textbf{Fuera $y\in[0,5]$} \\
 \midrule
-\texttt{uni\_corr\_500\_01} & 16.0 & Der $\to$ Izq & 1.00 & 5.00 & 28,993  & 1 & 28,992  & 141 & 4   \\
-\texttt{uni\_corr\_500\_02} & 25.0 & Der $\to$ Izq & 2.00 & 5.00 & 165,585 & 0 & 165,585 & 760 & 0   \\
-\texttt{uni\_corr\_500\_03} & 16.0 & Izq $\to$ Der & 5.00 & 3.00 & 193,908 & 1 & 193,907 & 915 & 0   \\
-\texttt{uni\_corr\_500\_04} & 16.0 & Der $\to$ Izq & 4.00 & 5.00 & 264,102 & 1 & 264,101 & 908 & 54  \\
-\texttt{uni\_corr\_500\_05} & 16.0 & Izq $\to$ Der & 5.00 & 5.00 & 272,000 & 1 & 271,999 & 932 & 813 \\
-\texttt{uni\_corr\_500\_06} & 16.0 & Der $\to$ Izq & 4.00 & 5.00 & 331,471 & 1 & 331,470 & 951 & 1   \\
-\texttt{uni\_corr\_500\_07} & 16.0 & Izq $\to$ Der & 5.00 & 3.00 & 386,510 & 1 & 386,509 & 935 & 0   \\
-\texttt{uni\_corr\_500\_08} & 16.0 & Der $\to$ Izq & 2.00 & 5.00 & 433,875 & 1 & 433,874 & 917 & 0   \\
-\texttt{uni\_corr\_500\_09} & 16.0 & Izq $\to$ Der & 5.00 & 1.00 & 572,507 & 1 & 572,506 & 439 & 491 \\
+\texttt{uni\_corr\_500\_01} & 16.0 & Der $\to$ Izq & 1.00 & 5.00 & 28\,993  & 1 & 28\,992  & 141 & 4   \\
+\texttt{uni\_corr\_500\_02} & 25.0 & Der $\to$ Izq & 2.00 & 5.00 & 165\,585 & 0 & 165\,585 & 760 & 0   \\
+\texttt{uni\_corr\_500\_03} & 16.0 & Izq $\to$ Der & 5.00 & 3.00 & 193\,908 & 1 & 193\,907 & 915 & 0   \\
+\texttt{uni\_corr\_500\_04} & 16.0 & Der $\to$ Izq & 4.00 & 5.00 & 264\,102 & 1 & 264\,101 & 908 & 54  \\
+\texttt{uni\_corr\_500\_05} & 16.0 & Izq $\to$ Der & 5.00 & 5.00 & 272\,000 & 1 & 271\,999 & 932 & 813 \\
+\texttt{uni\_corr\_500\_06} & 16.0 & Der $\to$ Izq & 4.00 & 5.00 & 331\,471 & 1 & 331\,470 & 951 & 1   \\
+\texttt{uni\_corr\_500\_07} & 16.0 & Izq $\to$ Der & 5.00 & 3.00 & 386\,510 & 1 & 386\,509 & 935 & 0   \\
+\texttt{uni\_corr\_500\_08} & 16.0 & Der $\to$ Izq & 2.00 & 5.00 & 433\,875 & 1 & 433\,874 & 917 & 0   \\
+\texttt{uni\_corr\_500\_09} & 16.0 & Izq $\to$ Der & 5.00 & 1.00 & 572\,507 & 1 & 572\,506 & 439 & 491 \\
 \midrule
-\textbf{Total Global}       & ---  & ---           & ---  & ---  & \textbf{2,648,951} & \textbf{8} & \textbf{2,648,943} & \textbf{6,898} & \textbf{1,363} \\
+\textbf{Total Global}       & ---  & ---           & ---  & ---  & \textbf{2\,648\,951} & \textbf{8} & \textbf{2\,648\,943} & \textbf{6\,898} & \textbf{1\,363} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Validación, limpieza y organización tabular con Pandas}
 
-En \texttt{PreparacionTrayectorias}, los datos se organizan en \texttt{DataFrames} de \textbf{Pandas} verificando secuencialmente: (1) finitud numérica (\texttt{0} registros \texttt{NaN}/\texttt{Inf}); (2) validez de identificadores enteros positivos, fotogramas no negativos y altura física $z > 0\text{ m}$, regla que detectó y descartó \textbf{8 marcadores espurios de calibración de suelo} (\texttt{frame = 0}, \texttt{z = 0.0 m}, $N_{\text{obs}} = 1$, uno en cada archivo de $16\text{ FPS}$); (3) ordenamiento determinista por \texttt{(id\_peaton, frame)}, eliminación de fotogramas duplicados y descarte de trayectorias con menos de dos puntos, comprobándose que el $100\%$ de los pasos válidos poseen $\Delta\text{frame} = 1$ (\texttt{0} duplicados, \texttt{0} fotogramas faltantes y \texttt{0} intervalos $\Delta t_i \le 0$); y (4) etiquetado geométrico mediante la bandera \texttt{en\_corredor\_central} ($x \in [-4, 4] \land y \in [0, 5]$), preservando la continuidad cinemática de las $1{,}363$ observaciones con $y \notin [0, 5]\text{ m}$ (inclinación óptica de cabeza junto a barreras en \texttt{Exp 04}--\texttt{05} y salidas laterales de emergencia hasta $y = -2.55\text{ m}$ en \texttt{Exp 09}), pero excluyéndolas del cómputo de densidad del recinto central.
+En \texttt{PreparacionTrayectorias}, los datos se organizan en \texttt{DataFrames} de \textbf{Pandas} verificando secuencialmente: (1) finitud numérica (\texttt{0} registros \texttt{NaN}/\texttt{Inf}); (2) validez de identificadores enteros positivos, fotogramas no negativos y altura física $z > 0\text{ m}$, regla que detectó y descartó \textbf{8 marcadores espurios de calibración de suelo} (\texttt{frame = 0}, \texttt{z = 0.0 m}, $N_{\text{obs}} = 1$, uno en cada archivo de $16\text{ FPS}$); (3) ordenamiento determinista por \texttt{(id\_peaton, frame)}, eliminación de fotogramas duplicados y descarte de trayectorias con menos de dos puntos, comprobándose que el $100\%$ de los pasos válidos poseen $\Delta\text{frame} = 1$ (\texttt{0} duplicados, \texttt{0} fotogramas faltantes y \texttt{0} intervalos $\Delta t_i \le 0$); y (4) etiquetado geométrico mediante la bandera \texttt{en\_corredor\_central} ($x \in [-4, 4] \land y \in [0, 5]$), preservando la continuidad cinemática de las $1\,363$ observaciones con $y \notin [0, 5]\text{ m}$ (inclinación óptica de cabeza junto a barreras en \texttt{Exp 04}--\texttt{05} y salidas laterales de emergencia hasta $y = -2.55\text{ m}$ en \texttt{Exp 09}), pero excluyéndolas del cómputo de densidad del recinto central.
 
 \subsection{Vectorización con NumPy y benchmark frente al Laboratorio 1}
 
@@ -126,7 +126,7 @@ Asignando a cada rapidez $v_i$ el instante central del intervalo $t^{(v)}_i = \f
 \end{equation}
 Las métricas acumuladas por individuo ($D_r$, $v_{\max}$, $\bar{v}_p$, $E = D/D_r$) se agregan mediante \texttt{np.add.reduceat} y \texttt{np.maximum.reduceat}.
 
-El Cuadro~\ref{tab:benchmark} resume la comparación experimental ($5$ repeticiones por ensayo y $3$ globales) entre el cálculo iterativo del Laboratorio 1 y el kernel vectorizado en NumPy. El tiempo global desciende desde $4{,}702.2\text{ ms}$ hasta \textbf{$73.9\text{ ms}$} (\textit{speedup} global de \textbf{$63.6\times$}, alcanzando \textbf{$150.9\times$} en \texttt{Exp 01} cuando los vectores residen íntegramente en caché del procesador), manteniendo una discrepancia numérica máxima de $1.99 \times 10^{-13}$, equivalente a precisión de máquina IEEE 754. Mientras que la vectorización elimina la sobrecarga interpretativa de Python y explota instrucciones vectoriales en C, presenta como limitación un requerimiento de memoria RAM contigua $O(N)$ para arreglos intermedios.
+El Cuadro~\ref{tab:benchmark} resume la comparación experimental ($5$ repeticiones por ensayo y $3$ globales) entre el cálculo iterativo del Laboratorio 1 y el kernel vectorizado en NumPy. El tiempo global desciende desde $4\,702.2\text{ ms}$ hasta \textbf{$73.9\text{ ms}$} (\textit{speedup} global de \textbf{$63.6\times$}, alcanzando \textbf{$150.9\times$} en \texttt{Exp 01} cuando los vectores residen íntegramente en caché del procesador), manteniendo una discrepancia numérica máxima de $1.99 \times 10^{-13}$, equivalente a precisión de máquina IEEE 754. Mientras que la vectorización elimina la sobrecarga interpretativa de Python y explota instrucciones vectoriales en C, presenta como limitación un requerimiento de memoria RAM contigua $O(N)$ para arreglos intermedios.
 
 \begin{table}[H]
 \centering
@@ -137,17 +137,17 @@ El Cuadro~\ref{tab:benchmark} resume la comparación experimental ($5$ repeticio
 \toprule
 \textbf{Experimento} & $N$ \textbf{obs.} & \textbf{Peatones} & \textbf{Mediana Lab 1 (ms)} & \textbf{Mediana NumPy (ms)} & \textbf{DE NumPy (ms)} & \textbf{Speedup} & \textbf{Máx. $|\Delta|$} \\
 \midrule
-\texttt{uni\_corr\_500\_01} & 28,992    & 141   & 51.48   & 0.34  & 0.03 & 150.9$\times$ & $2.13 \times 10^{-14}$ \\
-\texttt{uni\_corr\_500\_02} & 165,585   & 760   & 292.25  & 4.39  & 0.13 & 66.6$\times$  & $1.60 \times 10^{-14}$ \\
-\texttt{uni\_corr\_500\_03} & 193,907   & 915   & 344.03  & 5.04  & 0.09 & 68.2$\times$  & $2.13 \times 10^{-14}$ \\
-\texttt{uni\_corr\_500\_04} & 264,101   & 908   & 468.63  & 7.03  & 0.36 & 66.7$\times$  & $2.49 \times 10^{-14}$ \\
-\texttt{uni\_corr\_500\_05} & 271,999   & 932   & 487.29  & 7.24  & 2.68 & 67.3$\times$  & $5.68 \times 10^{-14}$ \\
-\texttt{uni\_corr\_500\_06} & 331,470   & 951   & 587.23  & 8.75  & 0.39 & 67.1$\times$  & $2.31 \times 10^{-14}$ \\
-\texttt{uni\_corr\_500\_07} & 386,509   & 935   & 688.61  & 10.30 & 0.13 & 66.9$\times$  & $2.66 \times 10^{-14}$ \\
-\texttt{uni\_corr\_500\_08} & 433,874   & 917   & 777.19  & 11.81 & 0.37 & 65.8$\times$  & $3.91 \times 10^{-14}$ \\
-\texttt{uni\_corr\_500\_09} & 572,506   & 439   & 1027.16 & 16.53 & 2.59 & 62.1$\times$  & $1.99 \times 10^{-13}$ \\
+\texttt{uni\_corr\_500\_01} & 28\,992    & 141   & 51.48   & 0.34  & 0.03 & 150.9$\times$ & $2.13 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_02} & 165\,585   & 760   & 292.25  & 4.39  & 0.13 & 66.6$\times$  & $1.60 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_03} & 193\,907   & 915   & 344.03  & 5.04  & 0.09 & 68.2$\times$  & $2.13 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_04} & 264\,101   & 908   & 468.63  & 7.03  & 0.36 & 66.7$\times$  & $2.49 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_05} & 271\,999   & 932   & 487.29  & 7.24  & 2.68 & 67.3$\times$  & $5.68 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_06} & 331\,470   & 951   & 587.23  & 8.75  & 0.39 & 67.1$\times$  & $2.31 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_07} & 386\,509   & 935   & 688.61  & 10.30 & 0.13 & 66.9$\times$  & $2.66 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_08} & 433\,874   & 917   & 777.19  & 11.81 & 0.37 & 65.8$\times$  & $3.91 \times 10^{-14}$ \\
+\texttt{uni\_corr\_500\_09} & 572\,506   & 439   & 1027.16 & 16.53 & 2.59 & 62.1$\times$  & $1.99 \times 10^{-13}$ \\
 \midrule
-\textbf{Total Global}       & \textbf{2,648,943} & \textbf{6,898} & \textbf{4702.24} & \textbf{73.89} & \textbf{0.19} & \textbf{63.6$\times$} & \textbf{$1.99 \times 10^{-13}$} \\
+\textbf{Total Global}       & \textbf{2\,648\,943} & \textbf{6\,898} & \textbf{4702.24} & \textbf{73.89} & \textbf{0.19} & \textbf{63.6$\times$} & \textbf{$1.99 \times 10^{-13}$} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -168,23 +168,23 @@ El Cuadro~\ref{tab:estadisticos} reporta los indicadores descriptivos calculados
 \toprule
 \textbf{Exp.} & \textbf{Unidad} & $n$ & \textbf{Media} & \textbf{Med.} & \textbf{Mín} & \textbf{Máx} & \textbf{Var.} & \textbf{DE} & $Q_1$ & $Q_3$ & \textbf{IQR} & $P_{10}$--$P_{90}$ \\
 \midrule
-01 & Inst.  & 28,851  & 1.447 & 1.218 & 0.000 & 79.33 & 1.807 & 1.344 & 1.031 & 1.633 & 0.603 & 0.82--2.38 \\
+01 & Inst.  & 28\,851  & 1.447 & 1.218 & 0.000 & 79.33 & 1.807 & 1.344 & 1.031 & 1.633 & 0.603 & 0.82--2.38 \\
 01 & Peatón & 141     & 1.462 & 1.461 & 0.003 & 2.255 & 0.054 & 0.232 & 1.344 & 1.558 & 0.214 & 1.23--1.69 \\
-02 & Inst.  & 164,825 & 1.175 & 1.164 & 0.000 & 4.196 & 0.062 & 0.249 & 1.029 & 1.312 & 0.283 & 0.90--1.47 \\
+02 & Inst.  & 164\,825 & 1.175 & 1.164 & 0.000 & 4.196 & 0.062 & 0.249 & 1.029 & 1.312 & 0.283 & 0.90--1.47 \\
 02 & Peatón & 760     & 1.192 & 1.188 & 0.650 & 1.867 & 0.020 & 0.141 & 1.101 & 1.273 & 0.171 & 1.03--1.37 \\
-03 & Inst.  & 192,992 & 0.922 & 0.790 & 0.000 & 8.758 & 0.172 & 0.415 & 0.647 & 1.129 & 0.482 & 0.55--1.54 \\
+03 & Inst.  & 192\,992 & 0.922 & 0.790 & 0.000 & 8.758 & 0.172 & 0.415 & 0.647 & 1.129 & 0.482 & 0.55--1.54 \\
 03 & Peatón & 915     & 0.945 & 0.916 & 0.667 & 2.105 & 0.028 & 0.169 & 0.820 & 1.028 & 0.208 & 0.78--1.11 \\
-04 & Inst.  & 263,193 & 0.690 & 0.584 & 0.000 & 18.41 & 0.122 & 0.349 & 0.455 & 0.842 & 0.387 & 0.37--1.14 \\
+04 & Inst.  & 263\,193 & 0.690 & 0.584 & 0.000 & 18.41 & 0.122 & 0.349 & 0.455 & 0.842 & 0.387 & 0.37--1.14 \\
 04 & Peatón & 908     & 0.747 & 0.664 & 0.443 & 1.540 & 0.052 & 0.227 & 0.576 & 0.848 & 0.271 & 0.54--1.09 \\
-05 & Inst.  & 271,067 & 0.667 & 0.550 & 0.000 & 134.96& 0.458 & 0.677 & 0.446 & 0.819 & 0.373 & 0.38--1.08 \\
+05 & Inst.  & 271\,067 & 0.667 & 0.550 & 0.000 & 134.96& 0.458 & 0.677 & 0.446 & 0.819 & 0.373 & 0.38--1.08 \\
 05 & Peatón & 932     & 0.722 & 0.622 & 0.013 & 4.576 & 0.084 & 0.290 & 0.566 & 0.770 & 0.204 & 0.54--1.07 \\
-06 & Inst.  & 330,519 & 0.599 & 0.498 & 0.000 & 15.32 & 0.108 & 0.328 & 0.380 & 0.738 & 0.357 & 0.31--1.01 \\
+06 & Inst.  & 330\,519 & 0.599 & 0.498 & 0.000 & 15.32 & 0.108 & 0.328 & 0.380 & 0.738 & 0.357 & 0.31--1.01 \\
 06 & Peatón & 951     & 0.646 & 0.549 & 0.338 & 1.590 & 0.055 & 0.235 & 0.496 & 0.696 & 0.200 & 0.47--0.99 \\
-07 & Inst.  & 385,574 & 0.495 & 0.405 & 0.000 & 14.72 & 0.086 & 0.294 & 0.301 & 0.611 & 0.311 & 0.24--0.85 \\
+07 & Inst.  & 385\,574 & 0.495 & 0.405 & 0.000 & 14.72 & 0.086 & 0.294 & 0.301 & 0.611 & 0.311 & 0.24--0.85 \\
 07 & Peatón & 935     & 0.544 & 0.461 & 0.282 & 1.586 & 0.046 & 0.215 & 0.428 & 0.534 & 0.105 & 0.41--0.87 \\
-08 & Inst.  & 432,957 & 0.438 & 0.387 & 0.000 & 28.72 & 0.104 & 0.323 & 0.225 & 0.564 & 0.339 & 0.07--0.85 \\
+08 & Inst.  & 432\,957 & 0.438 & 0.387 & 0.000 & 28.72 & 0.104 & 0.323 & 0.225 & 0.564 & 0.339 & 0.07--0.85 \\
 08 & Peatón & 917     & 0.519 & 0.531 & 0.205 & 1.442 & 0.043 & 0.206 & 0.369 & 0.599 & 0.230 & 0.27--0.69 \\
-09 & Inst.  & 572,067 & 0.191 & 0.116 & 0.000 & 6.132 & 0.063 & 0.251 & 0.048 & 0.238 & 0.190 & 0.02--0.42 \\
+09 & Inst.  & 572\,067 & 0.191 & 0.116 & 0.000 & 6.132 & 0.063 & 0.251 & 0.048 & 0.238 & 0.190 & 0.02--0.42 \\
 09 & Peatón & 439     & 0.330 & 0.196 & 0.014 & 2.556 & 0.134 & 0.366 & 0.143 & 0.350 & 0.207 & 0.11--0.67 \\
 \bottomrule
 \end{tabular}
@@ -194,7 +194,7 @@ El Cuadro~\ref{tab:estadisticos} reporta los indicadores descriptivos calculados
 
 Las Figuras~\ref{fig:vis1}, \ref{fig:vis2} y \ref{fig:vis3} muestran la evolución desde trayectorias rectilíneas ($\bar{E} = 0.98$) con distribuciones altas y simétricas en flujo libre (\texttt{Exp 01}--\texttt{02}) hacia trayectorias sinuosas de embudo ($\bar{E} = 0.57$) y distribuciones fuertemente asimétricas a la derecha y concentradas cerca de $0\text{ m/s}$ en congestión severa (\texttt{Exp 09}).
 
-Bajo el criterio $v_i < Q_1 - 1.5\,\text{IQR}$ o $v_i > Q_3 + 1.5\,\text{IQR}$, entre $3.03\%$ y $6.87\%$ de las observaciones instantáneas se marcan como potencialmente atípicas. Su clasificación física sin eliminación ciega demuestra que: (i) el \textbf{$96.6\%$ corresponde a comportamientos peatonales legítimos}, destacando los $1{,}911$ frenados reales bajo $0.605\text{ m/s}$ en \texttt{Exp 02} y los $38{,}880$ pasos de caminata normal ($0.52 < v_i \le 2.50\text{ m/s}$) en \texttt{Exp 09} ejecutados inmediatamente después de superar el portal estrecho de $1.0\text{ m}$ (donde el bajo umbral $Q_3 + 1.5\,\text{IQR} = 0.522\text{ m/s}$ refleja el estancamiento interior); (ii) el $3.36\%$ ($4{,}187$ pasos, $2.5 < v_i \le 5.0\text{ m/s}$) representa movimientos excepcionales o amplificación de cabeceo; y (iii) únicamente \textbf{$213$ pasos ($0.008\%$ del dataset total, $v_i > 5.0\text{ m/s}$)} constituyen errores reales de medición óptica PeTrack (distorsión periférica en $x < -10\text{ m}$ de \texttt{Exp 01} y salto de marcador del \texttt{id=114} en \texttt{Exp 05}).
+Bajo el criterio $v_i < Q_1 - 1.5\,\text{IQR}$ o $v_i > Q_3 + 1.5\,\text{IQR}$, entre $3.03\%$ y $6.87\%$ de las observaciones instantáneas se marcan como potencialmente atípicas. Su clasificación física sin eliminación ciega demuestra que: (i) el \textbf{$96.6\%$ corresponde a comportamientos peatonales legítimos}, destacando los $1\,911$ frenados reales bajo $0.605\text{ m/s}$ en \texttt{Exp 02} y los $38\,880$ pasos de caminata normal ($0.52 < v_i \le 2.50\text{ m/s}$) en \texttt{Exp 09} ejecutados inmediatamente después de superar el portal estrecho de $1.0\text{ m}$ (donde el bajo umbral $Q_3 + 1.5\,\text{IQR} = 0.522\text{ m/s}$ refleja el estancamiento interior); (ii) el $3.36\%$ ($4\,187$ pasos, $2.5 < v_i \le 5.0\text{ m/s}$) representa movimientos excepcionales o amplificación de cabeceo; y (iii) únicamente \textbf{$213$ pasos ($0.008\%$ del dataset total, $v_i > 5.0\text{ m/s}$)} constituyen errores reales de medición óptica PeTrack (distorsión periférica en $x < -10\text{ m}$ de \texttt{Exp 01} y salto de marcador del \texttt{id=114} en \texttt{Exp 05}).
 
 \begin{figure}[H]
     \centering
@@ -240,11 +240,11 @@ Mediante agregación 2D en NumPy ($32 \times 20$ celdas de $0.25 \times 0.25\tex
 \end{figure}
 
 % ==================== SECCIÓN 4 ====================
-\section{Modelado Matemático de la Relación Espaciamiento--Velocidad}
+\section{Modelado matemático}
 
 Con el propósito de vincular el comportamiento microscópico individual con la dinámica colectiva del corredor peatonal, se formuló un modelo matemático continuo que relaciona el espaciamiento local disponible alrededor de cada peatón con su rapidez instantánea de desplazamiento. Todo el procesamiento espacial y de optimización no lineal se implementó mediante el módulo \texttt{stages/modelado.py} sobre el conjunto consolidado de los nueve ensayos experimentales ($N = 1\,905\,023$ observaciones instantáneas válidas dentro de la región central de interés).
 
-\subsection{Cálculo de Vecinos Más Cercanos ($K=10$) y Tratamiento de Bordes}
+\subsection{Cálculo de vecinos más cercanos ($K=10$) y tratamiento de bordes}
 
 Para cuantificar la disponibilidad espacial inmediata de cada peatón $i$ en el instante $t$, se define el espaciamiento medio a los $K = 10$ vecinos más cercanos como:
 \begin{equation}
@@ -259,7 +259,7 @@ La búsqueda de vecinos se ejecutó fotograma a fotograma mediante estructuras d
     \item \textbf{Exclusión de errores de medición:} se descartan del ajuste las observaciones con $v > 5\,\text{m/s}$, el mismo umbral con que la Sección~3 clasifica los saltos de seguimiento de PeTrack como errores de medición. Los demás valores atípicos IQR se conservan.
 \end{itemize}
 
-\subsection{Formulación y Ajuste de los Modelos Lineal y de Weidmann}
+\subsection{Formulación y ajuste de los modelos lineal y de Weidmann}
 
 Sobre los pares empíricos $(\bar{s}_{10}, v)$ se contrastaron dos formulaciones funcionales mediante mínimos cuadrados no lineales (\texttt{scipy.optimize.curve\_fit}):
 
@@ -272,9 +272,9 @@ Sobre los pares empíricos $(\bar{s}_{10}, v)$ se contrastaron dos formulaciones
 
     \item \textbf{Modelo fundamental no lineal de Weidmann:}
     \begin{equation}
-        v_{\text{Weidmann}}(\bar{s}_{10}) = v_0 \left[ 1 - \exp\!\left( \frac{l - \bar{s}_{10}}{v_0 T} \right) \right],
+        v_{\text{Weidmann}}(\bar{s}_{10}) = v_0 \left[ 1 - \exp\!\left( \frac{\ell - \bar{s}_{10}}{v_0 T} \right) \right],
     \end{equation}
-    cuyos parámetros poseen interpretación física directa: $v_0$ es la velocidad deseada en flujo libre ($\bar{s}_{10} \to \infty$), $T$ es el tiempo característico de reacción o brecha temporal segura, y $l$ corresponde al espaciamiento efectivo mínimo de detención ($v = 0$ cuando $\bar{s}_{10} = l$). Para asegurar estabilidad numérica y coherencia física durante la optimización, se empleó el vector inicial $\boldsymbol{\theta}_0 = [v_{0,\text{p95}},\, 0.5\,\text{s},\, l_{\text{p02}}]$ con cotas físicas $v_0 \in [0.5, 2.5]\,\text{m/s}$, $T \in [0.1, 5.0]\,\text{s}$ y $l \in [0.1, 1.0]\,\text{m}$. Cuando un parámetro estimado queda sobre una de estas cotas, el ajuste se declara no identificable: se informa su error estándar, pero no su $\text{IC}_{95\%}$, porque la aproximación por covarianza asintótica deja de ser válida.
+    cuyos parámetros poseen interpretación física directa: $v_0$ es la velocidad deseada en flujo libre ($\bar{s}_{10} \to \infty$), $T$ es el tiempo característico de reacción o brecha temporal segura, y $\ell$ corresponde al tamaño característico del peatón, que actúa como espaciamiento mínimo de detención ($v = 0$ cuando $\bar{s}_{10} = \ell$). Para asegurar estabilidad numérica y coherencia física durante la optimización, se empleó el vector inicial $\boldsymbol{\theta}_0 = [v_{0,\text{p95}},\, 0.5\,\text{s},\, \ell_{\text{p02}}]$ con cotas físicas $v_0 \in [0.5, 2.5]\,\text{m/s}$, $T \in [0.1, 5.0]\,\text{s}$ y $\ell \in [0.1, 1.0]\,\text{m}$. Cuando un parámetro estimado queda sobre una de estas cotas, el ajuste se declara no identificable: se informa su error estándar, pero no su $\text{IC}_{95\%}$, porque la aproximación por covarianza asintótica deja de ser válida.
 \end{enumerate}
 
 A partir de la matriz de covarianza asintótica $\boldsymbol{\Sigma} = \text{Cov}(\hat{\boldsymbol{\theta}})$ entregada por \texttt{curve\_fit}, el error estándar e intervalo de confianza al $95\%$ de cada parámetro $\hat{\theta}_j$ se obtuvieron como:
@@ -295,12 +295,12 @@ A partir de la matriz de covarianza asintótica $\boldsymbol{\Sigma} = \text{Cov
         \midrule
         Weidmann & $v_0$ & $\text{m/s}$ & $\phantom{-}1.679218$ & $0.003844$ & $[\phantom{-}1.671683,\; \phantom{-}1.686752]$ \\
         Weidmann & $T$ & $\text{s}$ & $\phantom{-}0.614040$ & $0.001126$ & $[\phantom{-}0.611834,\; \phantom{-}0.616247]$ \\
-        Weidmann & $l$ & $\text{m}$ & $\phantom{-}0.539778$ & $0.000485$ & $[\phantom{-}0.538827,\; \phantom{-}0.540728]$ \\
+        Weidmann & $\ell$ & $\text{m}$ & $\phantom{-}0.539778$ & $0.000485$ & $[\phantom{-}0.538827,\; \phantom{-}0.540728]$ \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-Los valores estimados en el Cuadro~\ref{tab:parametros_modelos_global} exhiben alta precisión estadística y plena consistencia biomecánica: una rapidez deseada en flujo libre de $v_0 = 1.679\,\text{m/s}$, un tiempo de adaptación de $T = 0.614\,\text{s}$ y un espaciamiento mínimo efectivo de bloqueo de $l = 0.540\,\text{m}$ (coherente con el espacio corporal proyectado de un peatón en marcha).
+Los valores estimados en el Cuadro~\ref{tab:parametros_modelos_global} exhiben alta precisión estadística y plena consistencia biomecánica: una rapidez deseada en flujo libre de $v_0 = 1.679\,\text{m/s}$, un tiempo de adaptación de $T = 0.614\,\text{s}$ y un espaciamiento mínimo efectivo de bloqueo de $\ell = 0.540\,\text{m}$ (coherente con el espacio corporal proyectado de un peatón en marcha).
 
 \begin{figure}[H]
     \centering
@@ -311,7 +311,7 @@ Los valores estimados en el Cuadro~\ref{tab:parametros_modelos_global} exhiben a
 
 Como se aprecia en la Figura~\ref{fig:vis6_espaciamiento_velocidad}(A), el modelo de Weidmann reproduce fielmente la concavidad de las medias empíricas agrupadas a lo largo de todo el espectro de densidades: captura tanto el régimen de bloqueo severo ($\bar{s}_{10} \approx 0.54\,\text{m}$, donde $v \to 0$) como la saturación asintótica hacia $v_0 \approx 1.68\,\text{m/s}$ cuando el espaciamiento supera los $2.0\,\text{m}$. Por el contrario, el modelo lineal carece de cota superior y diverge monótonamente, sobreestimando la rapidez en régimen fluido y prediciendo velocidades negativas no físicas para $\bar{s}_{10} < 0.31\,\text{m}$.
 
-\subsection{Análisis de Error, Diagnóstico de Residuos e Identificabilidad}
+\subsection{Análisis de error, diagnóstico de residuos e identificabilidad}
 
 Para evaluar la calidad del ajuste se calcularon el error cuadrático medio ($\text{MSE} = \frac{1}{N}\sum_{i=1}^N e_i^2$), la raíz del error cuadrático medio ($\text{RMSE} = \sqrt{\text{MSE}}$) y el coeficiente de determinación ($R^2 = 1 - \sum e_i^2 / \sum (v_i - \bar{v})^2$), donde $e_i = v_i - \hat{v}_i$ denota el residuo instantáneo.
 
@@ -326,10 +326,10 @@ El análisis diagnóstico de la Figura~\ref{fig:vis7_residuos} revela tres halla
 \begin{itemize}
     \item \textbf{Eliminación del sesgo estructural:} En el modelo lineal (panel superior izquierdo), el sesgo medio local describe una curva sistemática con sobreestimación en congestión extrema ($\bar{s}_{10} < 0.8\,\text{m}$), subestimación en el régimen intermedio ($\bar{s}_{10} \in [1.1, 1.8]\,\text{m}$, alcanzando $+0.15\,\text{m/s}$) y una fuerte deriva negativa en flujo libre ($\bar{s}_{10} > 2.0\,\text{m}$, llegando a $-0.32\,\text{m/s}$). En el modelo de Weidmann (panel superior derecho), el sesgo medio local permanece centrado alrededor de $e = 0$ en todo el dominio.
     \item \textbf{Heterocedasticidad y variabilidad intrínseca:} La dispersión residual ($\pm 1\sigma$ local) no es constante: es reducida en alta congestión ($\sigma \approx 0.15\,\text{m/s}$, donde todos los peatones están restringidos por la multitud) y crece hacia régimen fluido ($\sigma \approx 0.42\,\text{m/s}$), reflejando las diferencias individuales de ritmo preferido de caminata. Esta variabilidad inter-individual natural explica por qué el $R^2$ instantáneo global alcanza $0.4035$ en Weidmann frente a $0.3632$ en el modelo lineal.
-    \item \textbf{Identificabilidad en ajustes por experimento aislado:} Al ajustar Weidmann de forma independiente dentro de un único ensayo con rango estrecho de espaciamientos (por ejemplo, \texttt{uni\_corr\_500\_01} en flujo libre o \texttt{uni\_corr\_500\_06}), la curva local es prácticamente plana o rectilínea. En dichas condiciones, los parámetros $(v_0, T, l)$ pierden identificabilidad conjunta (presentando altas correlaciones en $\text{Cov}(\hat{\boldsymbol{\theta}})$ o alcanzando las cotas de optimización), lo que demuestra la necesidad de calibrar el modelo fundamental combinando ensayos que cubran desde flujo libre hasta congestión severa.
+    \item \textbf{Identificabilidad en ajustes por experimento aislado:} Al ajustar Weidmann de forma independiente dentro de un único ensayo con rango estrecho de espaciamientos (por ejemplo, \texttt{Exp 01} en flujo libre o \texttt{Exp 06}), la curva local es prácticamente plana o rectilínea. En dichas condiciones, los parámetros $(v_0, T, \ell)$ pierden identificabilidad conjunta (presentando altas correlaciones en $\text{Cov}(\hat{\boldsymbol{\theta}})$ o alcanzando las cotas de optimización), lo que demuestra la necesidad de calibrar el modelo fundamental combinando ensayos que cubran desde flujo libre hasta congestión severa.
 \end{itemize}
 
-\subsection{Validación Fuera de Muestra sin Fuga Temporal}
+\subsection{Validación fuera de muestra sin fuga temporal}
 
 Debido a que las observaciones consecutivas de una misma trayectoria están fuertemente autocorrelacionadas en el tiempo, una partición aleatoria convencional produciría fuga de información (\textit{data leakage}) y métricas optimistas. Para evaluar de forma rigurosa la capacidad de generalización, se implementaron dos protocolos independientes sin fuga:
 
@@ -353,15 +353,15 @@ Debido a que las observaciones consecutivas de una misma trayectoria están fuer
         Prueba Temporal Contigua $25\%$ ($N=402\,112$) & $0.094761$ & $0.307833$ & $0.1928$ & $0.085793$ & $0.292905$ & $0.2692$ \\
         \midrule
         \multicolumn{7}{l}{\textit{Validación cruzada entre ensayos independientes (experimento completo reservado):}} \\
-        \texttt{uni\_corr\_500\_01} ($N=12\,130$) & $1.135617$ & $1.065653$ & --- & $0.382526$ & $0.618487$ & --- \\
-        \texttt{uni\_corr\_500\_02} ($N=130\,471$) & $0.133509$ & $0.365389$ & --- & $0.105333$ & $0.324550$ & --- \\
-        \texttt{uni\_corr\_500\_03} ($N=128\,287$) & $0.238654$ & $0.488523$ & --- & $0.212201$ & $0.460653$ & --- \\
-        \texttt{uni\_corr\_500\_04} ($N=175\,186$) & $0.130771$ & $0.361623$ & --- & $0.123578$ & $0.351537$ & --- \\
-        \texttt{uni\_corr\_500\_05} ($N=183\,895$) & $0.121753$ & $0.348931$ & --- & $0.116801$ & $0.341761$ & --- \\
-        \texttt{uni\_corr\_500\_06} ($N=213\,967$) & $0.092917$ & $0.304823$ & --- & $0.094512$ & $0.307428$ & --- \\
-        \texttt{uni\_corr\_500\_07} ($N=273\,542$) & $0.070183$ & $0.264920$ & --- & $0.076988$ & $0.277467$ & --- \\
-        \texttt{uni\_corr\_500\_08} ($N=315\,273$) & $0.079416$ & $0.281808$ & --- & $0.083450$ & $0.288877$ & --- \\
-        \texttt{uni\_corr\_500\_09} ($N=472\,272$) & $0.136288$ & $0.369172$ & --- & $0.113904$ & $0.337497$ & --- \\
+        \texttt{Exp 01} ($N=12\,130$) & $1.135617$ & $1.065653$ & --- & $0.382526$ & $0.618487$ & --- \\
+        \texttt{Exp 02} ($N=130\,471$) & $0.133509$ & $0.365389$ & --- & $0.105333$ & $0.324550$ & --- \\
+        \texttt{Exp 03} ($N=128\,287$) & $0.238654$ & $0.488523$ & --- & $0.212201$ & $0.460653$ & --- \\
+        \texttt{Exp 04} ($N=175\,186$) & $0.130771$ & $0.361623$ & --- & $0.123578$ & $0.351537$ & --- \\
+        \texttt{Exp 05} ($N=183\,895$) & $0.121753$ & $0.348931$ & --- & $0.116801$ & $0.341761$ & --- \\
+        \texttt{Exp 06} ($N=213\,967$) & $0.092917$ & $0.304823$ & --- & $0.094512$ & $0.307428$ & --- \\
+        \texttt{Exp 07} ($N=273\,542$) & $0.070183$ & $0.264920$ & --- & $0.076988$ & $0.277467$ & --- \\
+        \texttt{Exp 08} ($N=315\,273$) & $0.079416$ & $0.281808$ & --- & $0.083450$ & $0.288877$ & --- \\
+        \texttt{Exp 09} ($N=472\,272$) & $0.136288$ & $0.369172$ & --- & $0.113904$ & $0.337497$ & --- \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -369,14 +369,14 @@ Debido a que las observaciones consecutivas de una misma trayectoria están fuer
 Los resultados del Cuadro~\ref{tab:metricas_validacion} favorecen al modelo de Weidmann en el conjunto, aunque no en todos los ensayos:
 \begin{itemize}
     \item En la \textbf{prueba temporal contigua ($25\%$ final)}, Weidmann reduce el $\text{MSE}$ en un $9.46\%$ (de $0.0948$ a $0.0858\,\text{m}^2/\text{s}^2$) y eleva el coeficiente de determinación fuera de muestra $R^2_{\text{test}}$ de $0.1928$ a $0.2692$.
-    \item En la \textbf{validación cruzada entre experimentos completos}, la ventaja de la formulación exponencial aparece al extrapolar hacia los extremos de densidad: al reservar el ensayo de flujo libre \texttt{uni\_corr\_500\_01}, el modelo lineal acumula un error $\text{RMSE} = 1.0657\,\text{m/s}$ debido a su extrapolación ilimitada, mientras que Weidmann lo acota a $\text{RMSE} = 0.6185\,\text{m/s}$ (una reducción del $42.0\%$). En el ensayo de máxima congestión (\texttt{uni\_corr\_500\_09}), Weidmann reduce el $\text{RMSE}$ en un $8.6\%$ ($0.3375$ frente a $0.3692\,\text{m/s}$). En cambio, en los ensayos de densidad intermedia-alta \texttt{uni\_corr\_500\_06}, \texttt{07} y \texttt{08}, cuyo $\bar{s}_{10}$ queda dentro del rango cubierto por los demás ensayos, el modelo lineal predice levemente mejor (Weidmann empeora el $\text{RMSE}$ entre un $0.9\%$ y un $4.7\%$).
+    \item En la \textbf{validación cruzada entre experimentos completos}, la ventaja de la formulación exponencial aparece al extrapolar hacia los extremos de densidad: al reservar el ensayo de flujo libre \texttt{Exp 01}, el modelo lineal acumula un error $\text{RMSE} = 1.0657\,\text{m/s}$ debido a su extrapolación ilimitada, mientras que Weidmann lo acota a $\text{RMSE} = 0.6185\,\text{m/s}$ (una reducción del $42.0\%$). En el ensayo de máxima congestión (\texttt{Exp 09}), Weidmann reduce el $\text{RMSE}$ en un $8.6\%$ ($0.3375$ frente a $0.3692\,\text{m/s}$). En cambio, en los ensayos de densidad intermedia-alta \texttt{Exp 06}, \texttt{07} y \texttt{08}, cuyo $\bar{s}_{10}$ queda dentro del rango cubierto por los demás ensayos, el modelo lineal predice levemente mejor (Weidmann empeora el $\text{RMSE}$ entre un $0.9\%$ y un $4.7\%$).
     \item \textbf{Capacidad explicativa dentro de cada ensayo:} al ajustar cada experimento por separado, el $R^2$ sobre el $25\%$ final es negativo en ocho de los nueve ensayos para ambos modelos (entre $-0.84$ y $-0.01$). Es decir, dentro de un mismo ensayo $\bar{s}_{10}$ explica muy poco de la variación instantánea de la rapidez, y el $R^2 \approx 0.40$ global proviene principalmente de las diferencias \emph{entre} ensayos.
 \end{itemize}
 
 En consecuencia, el modelo de Weidmann es preferible por su coherencia física (asíntota $v_0$, ausencia de velocidades negativas) y por su mejor desempeño global y en extrapolación, pero su ventaja frente al modelo lineal dentro del rango interpolado es pequeña y la relación espaciamiento--velocidad deja sin explicar la mayor parte de la variabilidad individual.
 
 \begin{itemize}
-    \item \textbf{Identificabilidad de los ajustes por experimento:} en \texttt{uni\_corr\_500\_01}, \texttt{02}, \texttt{05}, \texttt{06} y \texttt{09} al menos un parámetro de Weidmann queda sobre una cota física ($l = 0.1\,\text{m}$ o $v_0 = 2.5\,\text{m/s}$), por lo que sus $\text{IC}_{95\%}$ no se informan (véase \texttt{results/modelos\_parametros.csv}). Solo \texttt{03}, \texttt{04}, \texttt{07} y \texttt{08} entregan parámetros identificables. Además, los $\text{IC}_{95\%}$ globales del Cuadro~\ref{tab:parametros_modelos_global} son muy estrechos porque suponen observaciones independientes; la fuerte autocorrelación temporal entre fotogramas consecutivos hace que subestimen la incertidumbre real.
+    \item \textbf{Identificabilidad de los ajustes por experimento:} en \texttt{Exp 01}, \texttt{02}, \texttt{05}, \texttt{06} y \texttt{09} al menos un parámetro de Weidmann queda sobre una cota física ($\ell = 0.1\,\text{m}$ o $v_0 = 2.5\,\text{m/s}$), por lo que sus $\text{IC}_{95\%}$ no se informan (véase \texttt{results/modelos\_parametros.csv}). Solo \texttt{03}, \texttt{04}, \texttt{07} y \texttt{08} entregan parámetros identificables. Además, los $\text{IC}_{95\%}$ globales del Cuadro~\ref{tab:parametros_modelos_global} son muy estrechos porque suponen observaciones independientes; la fuerte autocorrelación temporal entre fotogramas consecutivos hace que subestimen la incertidumbre real.
 \end{itemize}
 
 
@@ -420,22 +420,115 @@ El diagrama fundamental (Figura~\ref{fig:vis8}B) exhibe tres regímenes bien def
 
 \subsection{Comparación entre experimentos, alcance causal y limitaciones}
 
-Entre los nueve experimentos, la velocidad media exhibe una correlación inversa casi perfecta con la densidad media ($r = -0.9960$ por peatón; pendiente de $-0.471\text{ m/s}$ por $\text{p/m}^2$). Sin embargo, estas asociaciones estadísticas no implican que la densidad media del ROI sea el único factor causal: ensayos con idéntica geometría (\texttt{Exp 03} y \texttt{Exp 07}, $5.0 \to 3.0\text{ m}$) operan en densidades distintas por diferencias en la presión de llegada aguas arriba, y el colapso abrupto entre \texttt{Exp 08} ($\rho = 2.30\text{ p/m}^2$, $J = 4.46\text{ p/s}$) y \texttt{Exp 09} ($\rho = 2.50\text{ p/m}^2$, $J = 1.29\text{ p/s}$) obedece primordialmente a la condición de borde geométrica de salida ($b_2 = 5.0\text{ m}$ vs. $b_2 = 1.0\text{ m}$). Finalmente, la interpretación debe ponderar las limitaciones inherentes del seguimiento óptico de cabeza en PeTrack (oscilación postural $\sim 2\text{ Hz}$, heterogeneidad $16/25\text{ FPS}$ y $213$ artefactos periféricos $>5\text{ m/s}$) y de los estimadores discretos sobre ventanas finitas.
+Entre los nueve experimentos, la velocidad media exhibe una correlación inversa casi perfecta con la densidad media ($r = -0.9960$ por peatón; pendiente de $-0.471\text{ m/s}$ por $\text{p/m}^2$). Sin embargo, estas asociaciones estadísticas no implican que la densidad media del ROI sea el único factor causal: ensayos con idéntica geometría (\texttt{Exp 03} y \texttt{Exp 07}, $5.0 \to 3.0\text{ m}$) operan en densidades distintas, posiblemente por diferencias en el ritmo de llegada aguas arriba, y el colapso abrupto entre \texttt{Exp 08} ($\rho = 2.30\text{ p/m}^2$, $J = 4.46\text{ p/s}$) y \texttt{Exp 09} ($\rho = 2.50\text{ p/m}^2$, $J = 1.29\text{ p/s}$) coincide con el cambio en la condición de borde de salida ($b_2 = 5.0\text{ m}$ frente a $b_2 = 1.0\text{ m}$, reducida luego a $0.6\text{ m}$ durante el ensayo), aunque la asociación no basta para atribuirle la causa (Sección~6.2). Finalmente, la interpretación debe ponderar las limitaciones inherentes del seguimiento óptico de cabeza en PeTrack (oscilación postural $\sim 2\text{ Hz}$, heterogeneidad $16/25\text{ FPS}$ y $213$ artefactos periféricos $>5\text{ m/s}$) y de los estimadores discretos sobre ventanas finitas.
 
 % ==================== SECCIÓN 6 ====================
 \section{Discusión y conclusiones}
-\textit{[Sección reservada para la síntesis integradora del equipo combinando el análisis estadístico, espacial y de flujo con el ajuste y validación de los modelos matemáticos de la Sección 4.]}
+
+\subsection{Comparación transversal entre condiciones experimentales}
+
+El Cuadro~\ref{tab:transversal} reúne, para cada ensayo, los indicadores de velocidad, dispersión, ocupación, flujo, espaciamiento y modelado obtenidos en las secciones anteriores. Todos provienen de \texttt{results/comparacion\_experimentos.csv} y \texttt{results/comparacion.json}.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Síntesis transversal por experimento. $\bar{v}_p$: velocidad media por peatón; IQR: rango intercuartílico de la rapidez instantánea; $\rho_{\max}^{\text{celda}}$: densidad media máxima en una celda de $0.25 \times 0.25\text{ m}$; $J$: flujo de cruce en $x = 0$; $e_W$: residuo medio del modelo de Weidmann global en el ensayo; $\text{RMSE}_W$: error del modelo de Weidmann al reservar el ensayo completo.}
+\label{tab:transversal}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{Exp.} & $b_1 \to b_2$ (m) & $\bar{\rho}$ (p/m$^2$) & $\bar{v}_p$ (m/s) & IQR (m/s) & $\rho_{\max}^{\text{celda}}$ (p/m$^2$) & $J$ (p/s) & $\bar{s}_{10}$ (m) & $\bar{s}_{10}\sqrt{\bar{\rho}}$ & $e_W$ (m/s) & $\text{RMSE}_W$ (m/s) \\
+\midrule
+01 & $1.0 \to 5.0$ & 0.247 & 1.462 & 0.603 & 0.85 & 2.02 & 2.766 & 1.376 & $+0.024$ & 0.618 \\
+02 & $2.0 \to 5.0$ & 0.690 & 1.192 & 0.283 & 1.38 & 4.14 & 1.583 & 1.315 & $+0.134$ & 0.325 \\
+03 & $5.0 \to 3.0$ & 1.258 & 0.945 & 0.482 & 2.11 & 6.04 & 1.175 & 1.319 & $+0.176$ & 0.461 \\
+04 & $4.0 \to 5.0$ & 1.699 & 0.747 & 0.387 & 3.01 & 6.00 & 1.014 & 1.322 & $+0.086$ & 0.352 \\
+05 & $5.0 \to 5.0$ & 1.816 & 0.722 & 0.373 & 2.90 & 5.88 & 0.977 & 1.316 & $+0.094$ & 0.342 \\
+06 & $4.0 \to 5.0$ & 1.959 & 0.646 & 0.357 & 3.08 & 5.63 & 0.931 & 1.303 & $+0.050$ & 0.307 \\
+07 & $5.0 \to 3.0$ & 2.100 & 0.544 & 0.311 & 3.57 & 4.74 & 0.883 & 1.280 & $+0.005$ & 0.277 \\
+08 & $2.0 \to 5.0$ & 2.303 & 0.519 & 0.339 & 4.56 & 4.46 & 0.860 & 1.305 & $-0.019$ & 0.289 \\
+09 & $5.0 \to 1.0$ & 2.500 & 0.330 & 0.190 & 7.80 & 1.29 & 0.788 & 1.246 & $-0.167$ & 0.337 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Velocidad y dispersión.} La velocidad media por peatón desciende de forma monótona desde $1.46\text{ m/s}$ (\texttt{Exp 01}) hasta $0.33\text{ m/s}$ (\texttt{Exp 09}). La dispersión absoluta de la rapidez instantánea, medida con el IQR por ser robusta a los artefactos ópticos, también disminuye con la congestión (de $0.60$ a $0.19\text{ m/s}$): en un corredor lleno, los peatones no pueden mantener ritmos propios. La dispersión relativa, en cambio, crece en \texttt{Exp 09}, donde la alternancia de detenciones y arranques ($62.9\%$ del tiempo detenido en promedio) produce una distribución concentrada cerca de cero con una cola larga. Las desviaciones estándar de \texttt{Exp 01} y \texttt{Exp 05} no son comparables con las demás, porque están infladas por saltos de seguimiento puntuales ($v$ máximas de $79$ y $135\text{ m/s}$).
+
+\paragraph{Ocupación espacial.} El cociente $\rho_{\max}^{\text{celda}}/\bar{\rho}$ mide qué tan heterogénea es la ocupación del área de medición. Es cercano a $1.6$--$2.0$ en los ensayos intermedios (\texttt{02}--\texttt{08}), que ocupan el ancho del corredor de manera relativamente uniforme, y sube a $3.45$ en \texttt{Exp 01} (dos carriles formados por la guía de entrada) y a $3.12$ en \texttt{Exp 09} (acumulación frente a la salida estrecha, con $7.8\text{ p/m}^2$ locales). Así, la densidad media del área de $40\text{ m}^2$ subestima las condiciones locales que experimentan los peatones precisamente en los dos extremos del rango estudiado.
+
+\paragraph{Flujo.} El flujo de cruce no varía de forma monótona con la densidad ($r = 0.12$ entre ensayos): crece hasta una meseta de $J \approx 5.9$--$6.0\text{ p/s}$ en $\bar{\rho} \in [1.26, 1.82]\text{ p/m}^2$ (\texttt{03}--\texttt{05}) y luego cae hasta $1.29\text{ p/s}$ en \texttt{Exp 09}. Esta forma es la del diagrama fundamental clásico (Seyfried et al., 2005), y la concordancia entre $J_s$ y $\bar{q} = \langle \rho v \rangle$ (Sección~5) se pierde justamente en \texttt{Exp 09}, donde la salida, y no el ancho del corredor, limita la capacidad.
+
+\paragraph{Espaciamiento local.} El espaciamiento medio a los diez vecinos más cercanos cumple con mucha precisión la relación $\bar{s}_{10} \approx c/\sqrt{\bar{\rho}}$, con $c = 1.31$ y un coeficiente de variación de solo $2.7\%$ entre ensayos (correlación $0.9996$ entre $\bar{s}_{10}$ y $\bar{\rho}^{-1/2}$). Esto es lo esperable si $\bar{s}_{10}$ es esencialmente una medida local de densidad: para posiciones distribuidas al azar con densidad $\rho$, la misma constante vale $1.23$, y el valor algo mayor observado es consistente con que los peatones evitan acercarse demasiado entre sí. La consecuencia práctica es importante: con estos datos \textbf{no es posible separar el efecto del espaciamiento del efecto de la densidad}, porque entre ensayos ambas variables contienen prácticamente la misma información. El valor $c$ más bajo de \texttt{Exp 09} ($1.25$) refleja la mayor aglomeración local frente a la salida.
+
+\paragraph{Resultados de los modelos.} La curva de Weidmann global reproduce bien las velocidades medias de \texttt{Exp 01}, \texttt{07} y \texttt{08} ($|e_W| \le 0.024\text{ m/s}$), pero deja sesgos sistemáticos en el resto: a igual espaciamiento, los peatones de \texttt{Exp 02} y \texttt{03} caminan entre $0.13$ y $0.18\text{ m/s}$ más rápido que lo predicho, y los de \texttt{Exp 09} $0.17\text{ m/s}$ más lento. Los ajustes por ensayo refuerzan esta lectura: entre los cuatro ensayos con parámetros identificables (\texttt{03}, \texttt{04}, \texttt{07} y \texttt{08}), $v_0$ varía entre $0.71$ y $1.22\text{ m/s}$ y $\ell$ entre $0.18$ y $0.53\text{ m}$. Por lo tanto, los parámetros de Weidmann no son constantes universales de los peatones de este conjunto de datos, sino descripciones efectivas que dependen de la condición experimental, y en los ensayos más densos $v_0$ deja de interpretarse como una velocidad deseada en flujo libre.
+
+\subsection{Asociación estadística frente a causalidad}
+
+Las relaciones anteriores son asociaciones observadas entre nueve ensayos y no permiten establecer causas, por cuatro razones concretas:
+\begin{enumerate}
+    \item \textbf{Muestra pequeña y no aleatorizada.} Las correlaciones entre experimentos se calculan con $n = 9$ puntos, y las condiciones no se asignaron al azar: la densidad se reguló modificando los anchos $b_1$ y $b_2$, de modo que geometría, densidad y espaciamiento varían juntos.
+    \item \textbf{Variables confundidas.} Ensayos con la misma geometría alcanzan densidades distintas (\texttt{03} y \texttt{07}: $1.26$ frente a $2.10\text{ p/m}^2$; \texttt{02} y \texttt{08}: $0.69$ frente a $2.30\text{ p/m}^2$), lo que indica que influyen otras condiciones no registradas en los archivos de trayectorias, como el ritmo de ingreso de los participantes. A la vez, $\bar{s}_{10}$ y $\bar{\rho}$ son casi intercambiables (Sección~6.1), por lo que atribuir la reducción de velocidad al espaciamiento y no a la densidad, o viceversa, excede lo que los datos permiten.
+    \item \textbf{Condiciones que cambian durante el ensayo.} Según la documentación del archivo de datos (Forschungszentrum Jülich, 2013), en \texttt{Exp 08} la salida se amplió a $5.0\text{ m}$ cerca del minuto 1:30, y en \texttt{Exp 09} se redujo de $1.0$ a $0.6\text{ m}$ cerca del minuto 2:40 y se abrieron salidas de emergencia cerca del minuto 4:15. Los valores de $b_2$ del Cuadro~\ref{tab:transversal} son, por lo tanto, los iniciales, y los promedios de esos dos ensayos mezclan regímenes distintos.
+    \item \textbf{Mecanismos alternativos.} El sesgo negativo de \texttt{Exp 09} ($e_W = -0.17\text{ m/s}$) muestra que, a igual espaciamiento, sus peatones avanzan más lento que en el resto. Esto es consistente con que la salida estrecha imponga una capacidad máxima de descarga independiente del espacio local, pero los datos no permiten distinguir esa explicación de otras, como cambios de comportamiento ante la espera prolongada.
+\end{enumerate}
+En síntesis, los datos respaldan que menor espaciamiento y mayor densidad \emph{se asocian} con menor velocidad, de forma consistente y no lineal; no respaldan afirmar que el espaciamiento sea la causa única o principal de las diferencias entre ensayos.
+
+\subsection{Respuesta a las preguntas de investigación}
+
+\begin{enumerate}
+    \item \textbf{Distribuciones de velocidad.} Pasan de distribuciones altas y casi simétricas en flujo libre ($\bar{v}_p = 1.46\text{ m/s}$) a distribuciones concentradas cerca de cero y asimétricas a la derecha en congestión ($\bar{v}_p = 0.33\text{ m/s}$). La unidad de análisis importa: en \texttt{Exp 09} la media instantánea es un $42\%$ menor que la media por peatón, porque los peatones detenidos aportan muchas más observaciones.
+    \item \textbf{Ocupación y velocidad.} Las zonas de mayor ocupación son los carriles de entrada en \texttt{Exp 01} y el semiarco frente a la salida en \texttt{Exp 09}, donde la densidad local llega a $7.8\text{ p/m}^2$ y se asocia inversamente con la velocidad local ($r = -0.645$).
+    \item \textbf{Espaciamiento y velocidad.} La velocidad crece con $\bar{s}_{10}$ de forma cóncava y saturante. Entre ensayos la asociación es fuerte ($r = 0.91$), pero dentro de cada ensayo $\bar{s}_{10}$ explica muy poco de la variación instantánea (Sección~4).
+    \item \textbf{Mejor modelo.} Weidmann es preferible: tiene menor error global ($\text{RMSE} = 0.318$ frente a $0.329\text{ m/s}$), menor error en el bloque temporal reservado ($0.293$ frente a $0.308\text{ m/s}$), mejor extrapolación hacia flujo libre y congestión, y no predice velocidades negativas. Su ventaja dentro del rango ya observado es pequeña, y en \texttt{06}--\texttt{08} el modelo lineal predice levemente mejor.
+    \item \textbf{Significado e incertidumbre de los parámetros.} El ajuste global entrega $v_0 = 1.68\text{ m/s}$ (velocidad con espacio ilimitado), $T = 0.61\text{ s}$ (tiempo característico de separación) y $\ell = 0.54\text{ m}$ (espaciamiento al que la velocidad se anula, del orden del tamaño de un peatón). Sus $\text{IC}_{95\%}$ son muy estrechos, pero subestiman la incertidumbre real porque suponen observaciones independientes, mientras que los fotogramas consecutivos de una trayectoria están fuertemente correlacionados. La variación de los parámetros entre ensayos ($v_0$ de $0.71$ a $1.22\text{ m/s}$ en los ajustes identificables) es una medida más realista de su incertidumbre.
+    \item \textbf{Capacidad predictiva fuera de la muestra.} Se mantiene de forma parcial: en el bloque temporal reservado el $R^2$ global baja de $0.40$ a $0.27$ (Weidmann), y al reservar ensayos completos el error crece mucho en los extremos ($\text{RMSE} = 0.62\text{ m/s}$ en \texttt{Exp 01}). Los modelos predicen bien el nivel medio de velocidad de una condición nueva solo si su espaciamiento está dentro del rango usado en el ajuste.
+    \item \textbf{Densidad, velocidad y flujo.} La velocidad disminuye casi linealmente con la densidad media ($r = -0.996$), mientras que el flujo alcanza su máximo ($\approx 6\text{ p/s}$, $1.2\text{ p/(m}\cdot\text{s)}$) a densidades intermedias y cae en la congestión, como predice el diagrama fundamental.
+    \item \textbf{Limitaciones.} Se detallan en la subsección siguiente.
+\end{enumerate}
+
+\subsection{Limitaciones}
+
+\begin{itemize}
+    \item \textbf{Medición.} PeTrack sigue la cabeza de cada persona, por lo que la rapidez instantánea incluye la oscilación del paso ($\sim 2\text{ Hz}$) y saltos de seguimiento; se excluyeron del ajuste solo los $v > 5\text{ m/s}$, y el resto de los valores atípicos permanecen en los análisis.
+    \item \textbf{Muestreo.} El ensayo \texttt{02} se registró a $25\text{ FPS}$ y desde otra cámara, mientras que los demás se registraron a $16\text{ FPS}$; además, el Laboratorio 1 había asumido $25\text{ FPS}$ para todos. La revisión \texttt{qa/consistencia\_lab1.py} confirma que, corrigiendo este factor, las magnitudes del Laboratorio 1 se reproducen con un error relativo menor a $10^{-9}$, salvo las que dependen de decisiones de limpieza nuevas (exclusión de registros fuera del ancho del corredor y umbral de detención).
+    \item \textbf{Dependencia temporal.} Los errores estándar de \texttt{curve\_fit} suponen errores independientes, lo que no se cumple en series de 16 fotogramas por segundo. La validación por bloques temporales mitiga la fuga de información, pero en \texttt{Exp 08} y \texttt{Exp 09} los bloques de ajuste y prueba no corresponden a la misma geometría, porque la salida cambió durante el ensayo.
+    \item \textbf{Modelo.} $\bar{s}_{10}$ resume el entorno en un solo número isótropo: no distingue entre vecinos delante y detrás, ni la dirección de marcha. Además, exigir $10$ vecinos excluye los instantes de muy baja ocupación, lo que reduce la muestra de flujo libre (\texttt{Exp 01} aporta solo $12\,130$ pares).
+    \item \textbf{Generalización.} Los nueve ensayos corresponden a un único corredor, un único grupo de participantes y flujo unidireccional; las conclusiones no deben extrapolarse a otras geometrías o tipos de flujo sin nuevos datos.
+\end{itemize}
+
+\subsection{Conclusiones}
+
+El \textit{pipeline} desarrollado procesa de forma reproducible los $2.65$ millones de registros, reproduce los resultados del Laboratorio 1 una vez corregida la frecuencia de muestreo y genera automáticamente todas las tablas, figuras y ajustes solicitados. Los resultados muestran que la velocidad peatonal disminuye de forma consistente y no lineal a medida que se reduce el espacio disponible, y que el flujo alcanza un máximo de aproximadamente $1.2\text{ p/(m}\cdot\text{s)}$ a densidades intermedias. El modelo de Weidmann describe esta relación mejor que el modelo lineal, sobre todo por su comportamiento físicamente coherente en los extremos, aunque su ventaja numérica es moderada. Sin embargo, el espaciamiento local explica poco de la variabilidad individual dentro de cada ensayo, y la persistencia de sesgos sistemáticos entre condiciones (en especial en el ensayo con salida estrecha) indica que la geometría y la dinámica de cada ensayo influyen en la velocidad más allá de lo que captura $\bar{s}_{10}$. Estas conclusiones describen asociaciones entre condiciones experimentales y no relaciones causales demostradas.
 
 % ==================== SECCIÓN 7 ====================
 \section{Referencias}
+\subsection*{Datos experimentales}
 \begin{itemize}
-    \item Forschungszentrum Jülich. (2018). \textit{Pedestrian Dynamics Data Archive: Uni-directional Corridor Experiments (Corridor 500)}. \url{https://ped.fz-juelich.de/db/doku.php?id=corridor5}
-    \item Harris, C. R., Millman, K. J., van der Walt, S. J., et al. (2020). Array programming with NumPy. \textit{Nature}, 585(7825), 357--362.
-    \item Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. \textit{Computing in Science \& Engineering}, 9(3), 90--95.
-    \item Pérez Prieto, J. A. (2019). \textit{La librería científica Scipy}. Curso de Python para Astronomía, Instituto de Astrofísica de Canarias (IAC). \url{https://research.iac.es/sieinvens/python-course/scipy.html}
-    \item McKinney, W. (2010). Data structures for statistical computing in Python. \textit{Proceedings of the 9th Python in Science Conference}, 56--61.
+    \item Forschungszentrum Jülich. (2013). \textit{Pedestrian flow in a unidirectional corridor} (ensayos \texttt{uni\_corr\_500\_01}--\texttt{09}, proyecto BaSiGo). Pedestrian Dynamics Data Archive. \url{https://doi.org/10.34735/ped.2013.6}
+    \item Cao, S., Seyfried, A., Zhang, J., Holl, S., \& Song, W. (2017). Fundamental diagrams for multidirectional pedestrian flows. \textit{Journal of Statistical Mechanics: Theory and Experiment}, 2017(3), 033404. \url{https://doi.org/10.1088/1742-5468/aa620d}
+    \item Boltes, M., \& Seyfried, A. (2013). Collecting pedestrian trajectories. \textit{Neurocomputing}, 100, 127--133.
+\end{itemize}
+
+\subsection*{Dinámica peatonal y modelos}
+\begin{itemize}
     \item Seyfried, A., Steffen, B., Klingsch, W., \& Boltes, M. (2005). The fundamental diagram of pedestrian movement revisited. \textit{Journal of Statistical Mechanics: Theory and Experiment}, 2005(10), P10002.
     \item Weidmann, U. (1993). \textit{Transporttechnik der Fußgänger}. Schriftenreihe des IVT Nr. 90, ETH Zürich.
+\end{itemize}
+
+\subsection*{Métodos estadísticos}
+\begin{itemize}
+    \item Bates, D. M., \& Watts, D. G. (1988). \textit{Nonlinear Regression Analysis and Its Applications}. Wiley.
+    \item Roberts, D. R., Bahn, V., Ciuti, S., et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. \textit{Ecography}, 40(8), 913--929.
+    \item Tukey, J. W. (1977). \textit{Exploratory Data Analysis}. Addison-Wesley.
+\end{itemize}
+
+\subsection*{Herramientas computacionales}
+\begin{itemize}
+    \item Harris, C. R., Millman, K. J., van der Walt, S. J., et al. (2020). Array programming with NumPy. \textit{Nature}, 585(7825), 357--362.
+    \item Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. \textit{Computing in Science \& Engineering}, 9(3), 90--95.
+    \item McKinney, W. (2010). Data structures for statistical computing in Python. \textit{Proceedings of the 9th Python in Science Conference}, 56--61.
+    \item Pérez Prieto, J. A. (2019). \textit{La librería científica Scipy}. Curso de Python para Astronomía, Instituto de Astrofísica de Canarias (IAC). \url{https://research.iac.es/sieinvens/python-course/scipy.html}
+    \item Virtanen, P., Gommers, R., Oliphant, T. E., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. \textit{Nature Methods}, 17, 261--272.
 \end{itemize}
 
 \end{document}
