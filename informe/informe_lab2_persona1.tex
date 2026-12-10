@@ -51,7 +51,7 @@
                                   & Daniel Robles \\[0.3cm]
             \textbf{Curso:}       & Programación Científica \\
             \textbf{Profesor:}    & Cristhian A. Rabi R. \\
-            \textbf{Fecha:}       & Noviembre de 2026
+            \textbf{Fecha:}       & Diciembre de 2026
         \end{tabular}
     \end{flushleft}
 \end{titlepage}
@@ -224,7 +224,7 @@ La Figura~\ref{fig:vis4} compara la serie temporal original con la media móvil 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{../results/graficos/04_serie_temporal_velocidad_suavizado.png}
-    \caption{Series temporales individuales y colectivas de rapidez original frente a media móvil con distintos tamaños de ventana $k$.}
+    \caption{Series temporales individuales y colectivas de rapidez original frente a media móvil con distintos tamaños de ventana $k$. En el panel colectivo solo se grafican los fotogramas con al menos 5 peatones en el área central, para evitar promedios dominados por uno o dos individuos al inicio y al final del ensayo.}
     \label{fig:vis4}
 \end{figure}
 
@@ -300,7 +300,7 @@ A partir de la matriz de covarianza asintótica $\boldsymbol{\Sigma} = \text{Cov
     \end{tabular}
 \end{table}
 
-Los valores estimados en el Cuadro~\ref{tab:parametros_modelos_global} exhiben alta precisión estadística y plena consistencia biomecánica: una rapidez deseada en flujo libre de $v_0 = 1.679\,\text{m/s}$, un tiempo de adaptación de $T = 0.614\,\text{s}$ y un espaciamiento mínimo efectivo de bloqueo de $\ell = 0.540\,\text{m}$ (coherente con el espacio corporal proyectado de un peatón en marcha).
+En el modelo lineal, la pendiente $b = 0.804\,\text{s}^{-1}$ indica que cada metro adicional de espaciamiento medio se asocia, en promedio, a $0.80\,\text{m/s}$ más de rapidez. El intercepto $a = -0.250\,\text{m/s}$ no tiene interpretación física directa, porque $\bar{s}_{10} = 0$ es imposible; su único papel es fijar el espaciamiento de detención aparente $-a/b = 0.31\,\text{m}$, menor que el tamaño corporal $\ell$ estimado por Weidmann. Los parámetros de Weidmann presentan errores estándar pequeños (que, por la autocorrelación de las observaciones, subestiman la incertidumbre real) y valores físicamente plausibles: una rapidez deseada en flujo libre de $v_0 = 1.679\,\text{m/s}$, un tiempo de adaptación de $T = 0.614\,\text{s}$ y un espaciamiento mínimo efectivo de bloqueo de $\ell = 0.540\,\text{m}$ (coherente con el espacio corporal proyectado de un peatón en marcha).
 
 \begin{figure}[H]
     \centering
@@ -322,10 +322,10 @@ Para evaluar la calidad del ajuste se calcularon el error cuadrático medio ($\t
     \label{fig:vis7_residuos}
 \end{figure}
 
-El análisis diagnóstico de la Figura~\ref{fig:vis7_residuos} revela tres hallazgos fundamentales:
+El análisis diagnóstico de la Figura~\ref{fig:vis7_residuos} revela cuatro hallazgos fundamentales:
 \begin{itemize}
     \item \textbf{Eliminación del sesgo estructural:} En el modelo lineal (panel superior izquierdo), el sesgo medio local describe una curva sistemática con sobreestimación en congestión extrema ($\bar{s}_{10} < 0.8\,\text{m}$), subestimación en el régimen intermedio ($\bar{s}_{10} \in [1.1, 1.8]\,\text{m}$, alcanzando $+0.15\,\text{m/s}$) y una fuerte deriva negativa en flujo libre ($\bar{s}_{10} > 2.0\,\text{m}$, llegando a $-0.32\,\text{m/s}$). En el modelo de Weidmann (panel superior derecho), el sesgo medio local permanece centrado alrededor de $e = 0$ en todo el dominio.
-    \item \textbf{Heterocedasticidad y variabilidad intrínseca:} La dispersión residual ($\pm 1\sigma$ local) no es constante: es reducida en alta congestión ($\sigma \approx 0.15\,\text{m/s}$, donde todos los peatones están restringidos por la multitud) y crece hacia régimen fluido ($\sigma \approx 0.42\,\text{m/s}$), reflejando las diferencias individuales de ritmo preferido de caminata. Esta variabilidad inter-individual natural explica por qué el $R^2$ instantáneo global alcanza $0.4035$ en Weidmann frente a $0.3632$ en el modelo lineal.
+    \item \textbf{Localización de los errores grandes:} Los residuos con $|e_i| > 1\,\text{m/s}$ son escasos ($1.51\%$ de los pares en el modelo lineal y $1.19\%$ en Weidmann; percentil 99 de $|e_i|$ igual a $1.12$ y $1.05\,\text{m/s}$, respectivamente), pero no se distribuyen al azar: en Weidmann el $97.9\%$ son positivos (el modelo subestima), corresponden a rapideces medias de $1.98\,\text{m/s}$ y a espaciamientos mayores que el típico (mediana de $\bar{s}_{10}$ de $1.08\,\text{m}$ frente a $0.89\,\text{m}$ global). Se concentran en \texttt{Exp 01} ($10.5\%$ de sus pares) y \texttt{Exp 03} ($4.4\%$), y caen por debajo de $1\%$ en \texttt{Exp 07}--\texttt{Exp 09}. Corresponden a picos breves de rapidez por oscilación del seguimiento o aceleraciones puntuales, que ningún modelo determinista basado solo en $\bar{s}_{10}$ puede reproducir.\n    \item \textbf{Heterocedasticidad y variabilidad intrínseca:} La dispersión residual ($\pm 1\sigma$ local) no es constante: es reducida en alta congestión ($\sigma \approx 0.15\,\text{m/s}$, donde todos los peatones están restringidos por la multitud) y crece hacia régimen fluido ($\sigma \approx 0.42\,\text{m/s}$), reflejando las diferencias individuales de ritmo preferido de caminata. Esta variabilidad inter-individual natural explica por qué el $R^2$ instantáneo global alcanza $0.4035$ en Weidmann frente a $0.3632$ en el modelo lineal.
     \item \textbf{Identificabilidad en ajustes por experimento aislado:} Al ajustar Weidmann de forma independiente dentro de un único ensayo con rango estrecho de espaciamientos (por ejemplo, \texttt{Exp 01} en flujo libre o \texttt{Exp 06}), la curva local es prácticamente plana o rectilínea. En dichas condiciones, los parámetros $(v_0, T, \ell)$ pierden identificabilidad conjunta (presentando altas correlaciones en $\text{Cov}(\hat{\boldsymbol{\theta}})$ o alcanzando las cotas de optimización), lo que demuestra la necesidad de calibrar el modelo fundamental combinando ensayos que cubran desde flujo libre hasta congestión severa.
 \end{itemize}
 

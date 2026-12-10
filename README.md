@@ -14,7 +14,7 @@
 
 Extensión modular y reproducible del pipeline científico desarrollado en el **Laboratorio 1** para el análisis cuantitativo de dinámica peatonal sobre los 9 experimentos en corredor cerrado del *Forschungszentrum Jülich* (`uni_corr_500_01` a `uni_corr_500_09`, ~2.65 millones de observaciones registradas con PeTrack).
 
-El sistema conserva la arquitectura orientada a objetos basada en etapas desacopladas (`EtapaPipeline`, `Pipeline`, `ContextoPipeline`) e incorpora procesamiento tabular con **Pandas**, cálculos cinemáticos y espaciales vectorizados con **NumPy**, análisis estadístico descriptivo, identificación y clasificación de valores atípicos mediante **IQR**, suavizado temporal por media móvil causal, evaluación de flujo de cruce ($J = N/\Delta t$) frente a la relación fundamental ($q = \rho v$), cálculo del espaciamiento local $ar{s}_{10}$ con `scipy.spatial.cKDTree`, ajuste y validación de los modelos lineal y de Weidmann con `scipy.optimize.curve_fit`, generación automática de visualizaciones científicas con **Matplotlib** y exportación reproducible desde línea de comandos en Linux.
+El sistema conserva la arquitectura orientada a objetos basada en etapas desacopladas (`EtapaPipeline`, `Pipeline`, `ContextoPipeline`) e incorpora procesamiento tabular con **Pandas**, cálculos cinemáticos y espaciales vectorizados con **NumPy**, análisis estadístico descriptivo, identificación y clasificación de valores atípicos mediante **IQR**, suavizado temporal por media móvil causal, evaluación de flujo de cruce ($J = N/\Delta t$) frente a la relación fundamental ($q = \rho v$), cálculo del espaciamiento local s̄₁₀ con `scipy.spatial.cKDTree`, ajuste y validación de los modelos lineal y de Weidmann con `scipy.optimize.curve_fit`, generación automática de visualizaciones científicas con **Matplotlib** y exportación reproducible desde línea de comandos en Linux.
 
 ---
 
@@ -123,8 +123,8 @@ python3 main.py \
 | `series_temporales_experimentos.csv` | Evolución por frame de $\rho(t)$, $v(t)$ y flujo específico fundamental $q(t) = \rho(t)v(t)$. |
 | `evolucion_flujo_temporal.csv` | Evolución por ventanas de flujo de cruce $J(t) = N/\Delta t$ y variables simultáneas en ROI. |
 | `mapas_calor_espaciales.csv` | Cuadrícula 2D con frecuencia acumulada de observaciones, densidad instantánea media y velocidad. |
-| `comparacion_experimentos.csv` | Tabla síntesis multi-experimento de velocidad, dispersión, densidad, eficiencia, flujo, $ar{s}_{10}$ y resultados de los modelos por experimento. |
-| `espaciamiento_vecinos_s10.csv` | Pares $(ar{s}_{10}, v)$ por peatón y frame con predicciones y residuos de ambos modelos (no versionado por tamaño). |
+| `comparacion_experimentos.csv` | Tabla síntesis multi-experimento de velocidad, dispersión, densidad, eficiencia, flujo, s̄₁₀ y resultados de los modelos por experimento. |
+| `espaciamiento_vecinos_s10.csv` | Pares (s̄₁₀, v) por peatón y frame con predicciones y residuos de ambos modelos (no versionado por tamaño). |
 | `modelos_parametros.csv` | Parámetros estimados, error estándar, $IC_{95\%}$ y bandera `en_cota` (global y por experimento). |
 | `modelos_metricas.csv` | MSE, RMSE y $R^2$ en ajuste completo, entrenamiento y prueba temporal (75/25). |
 | `modelos_validacion_experimentos.csv` | Validación dejando un experimento completo fuera (requiere al menos 3 experimentos). |

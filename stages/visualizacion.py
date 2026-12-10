@@ -22,6 +22,7 @@ class GeneracionVisualizaciones(EtapaPipeline[ResultadoAnalisis, ResultadoAnalis
     """Genera y almacena automáticamente las visualizaciones científicas requeridas."""
 
     DPI_EXPORTACION: int = 220
+    MIN_PEATONES_SERIE_COLECTIVA: int = 5
 
     def ejecutar(
         self,
@@ -455,19 +456,30 @@ class GeneracionVisualizaciones(EtapaPipeline[ResultadoAnalisis, ResultadoAnalis
 
         # Panel inferior: evolución temporal colectiva en el ROI central
         colores_exp = ["#1f77b4", "#2ca02c", "#ff7f0e", "#d62728"]
+        t_max_col = 0.0
+        ventana_col = max(5, contexto.ventana_suavizado * 2)
         for exp, col in zip(seleccion, colores_exp):
             st = exp.df_serie_temporal
             if st.empty:
                 continue
-            t_s = st["tiempo_s"].to_numpy(dtype=np.float64)
-            t_s = t_s - t_s[0]
-            v_area = st["velocidad_media_area"].to_numpy(dtype=np.float64)
-            v_area_suav = (
-                pd.Series(v_area)
-                .rolling(window=max(5, contexto.ventana_suavizado * 2), min_periods=1)
-                .mean()
-                .to_numpy()
+            st = st.sort_values("frame").set_index("frame")
+            fps_exp = float(exp.resultados_colectivos.get("fps_usado", contexto.fps_por_defecto))
+            v_serie = st["velocidad_media_area"].where(
+                st["n_peatones_area"] >= self.MIN_PEATONES_SERIE_COLECTIVA
             )
+            rango = np.arange(int(st.index.min()), int(st.index.max()) + 1)
+            v_serie = v_serie.reindex(rango)
+            v_area = v_serie.to_numpy(dtype=np.float64)
+            t_s = (rango - rango[0]) / fps_exp
+            v_area_suav = (
+                v_serie.rolling(window=ventana_col, min_periods=ventana_col // 2 + 1)
+                .mean()
+                .to_numpy(dtype=np.float64, copy=True)
+            )
+            v_area_suav[~np.isfinite(v_area)] = np.nan
+            validos = np.isfinite(v_area)
+            if np.any(validos):
+                t_max_col = max(t_max_col, float(t_s[validos][-1]))
             ax_col.plot(t_s, v_area, color=col, lw=0.6, alpha=0.22)
             ax_col.plot(
                 t_s,
@@ -477,12 +489,14 @@ class GeneracionVisualizaciones(EtapaPipeline[ResultadoAnalisis, ResultadoAnalis
                 label=f"{self._etiqueta_corta(exp.nombre)} (suavizada ROI)",
             )
 
-        ax_col.set_xlim(0, 175)
+        ax_col.set_xlim(0, t_max_col if t_max_col > 0 else 175)
         ax_col.set_ylim(0.0, 2.35)
         ax_col.set_xlabel("Tiempo desde inicio de ocupación del área central t (s)")
         ax_col.set_ylabel("Velocidad media instantánea en ROI (m/s)")
         ax_col.set_title(
-            "Evolución temporal colectiva de la rapidez media en el área central (trazo tenue: original, trazo grueso: suavizado)"
+            "Evolución temporal colectiva de la rapidez media en el área central "
+            f"(frames con al menos {self.MIN_PEATONES_SERIE_COLECTIVA} peatones; "
+            "trazo tenue: original, trazo grueso: suavizado)"
         )
         ax_col.legend(loc="upper right", ncol=2)
 
