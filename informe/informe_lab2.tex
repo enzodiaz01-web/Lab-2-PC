@@ -14,6 +14,7 @@
 
 \geometry{margin=2.4cm}
 \setlength{\headheight}{14pt}
+\setlength{\tabcolsep}{3.5pt}
 \pagestyle{fancy}
 \fancyhf{}
 \lhead{Programación Científica}
@@ -31,10 +32,17 @@
 
 % ==================== PORTADA ====================
 \begin{titlepage}
+    \noindent
+    \begin{tabular}{@{}m{2.4cm} m{6.5cm}@{}}
+        \includegraphics[height=2.1cm]{LogoUCN_acentuado.png} &
+        \includegraphics[height=1.7cm]{Logo-Escuela-Ingeniería.png}
+    \end{tabular}
+
+    \vspace{0.5cm}
     \noindent\textbf{UNIVERSIDAD CATÓLICA DEL NORTE}\\
     Escuela de Ingeniería --- Coquimbo
 
-    \vspace{4cm}
+    \vspace{3.2cm}
     \noindent\rule{\textwidth}{1.2pt}
     \vspace{0.3cm}
 
@@ -76,19 +84,21 @@ En este contexto, el presente trabajo extiende el sistema anterior hacia un \tex
 \end{itemize}
 
 % ==================== SECCIÓN 2 ====================
+\newpage
 \section{Datos y metodología}
 
 \subsection{Descripción experimental y hallazgo sobre frecuencias de muestreo}
 
 El análisis se sustenta en los nueve ensayos \texttt{uni\_corr\_500\_01} a \texttt{uni\_corr\_500\_09} del repositorio del \textit{Forschungszentrum Jülich} (2013), realizados en un corredor cerrado de $18.0\text{ m}$ de largo por $W = 5.0\text{ m}$ de ancho ($y \in [0.0, 5.0]\text{ m}$), con una región central de medición (ROI) de $8.0\text{ m} \times 5.0\text{ m}$ ($x \in [-4.0, 4.0]\text{ m}$, $A = 40.0\text{ m}^2$). La densidad operacional fue modulada variando los anchos de entrada ($b_1$) y salida ($b_2$), alternando el sentido longitudinal de marcha entre ensayos consecutivos.
 
-Cada archivo PeTrack contiene encabezados precedidos por \texttt{\#} y cinco columnas numéricas (\texttt{id}, \texttt{frame}, \texttt{x}, \texttt{y}, \texttt{z} en metros). Durante la implementación del parseo automático de encabezados en \texttt{CargaExperimentos}, se identificó una heterogeneidad crítica de muestreo respecto del Laboratorio 1: ocho de los nueve ensayos (\texttt{01} y \texttt{03}--\texttt{09}) declaran explícitamente \texttt{\# framerate: 16 fps} ($\Delta t = 0.0625\text{ s}$), mientras que únicamente \texttt{uni\_corr\_500\_02} fue registrado a \texttt{25 fps} ($\Delta t = 0.0400\text{ s}$, con altura fija $z = 1.760\text{ m}$). En el Laboratorio 1, al aplicarse un valor uniforme de $25\text{ FPS}$, las velocidades y flujos de ocho ensayos quedaron escalados por un factor $25/16 = 1.5625$. La extracción automática del \texttt{framerate} nativo de cada archivo corrige la velocidad libre de \texttt{Exp 01} desde $2.28\text{ m/s}$ a $1.46\text{ m/s}$ y restablece la consistencia física monótona entre los nueve experimentos (Cuadro~\ref{tab:validacion}).
+Cada archivo PeTrack contiene encabezados precedidos por \texttt{\#} y cinco columnas numéricas (\texttt{id}, \texttt{frame}, \texttt{x}, \texttt{y}, \texttt{z} en metros). Durante la implementación del parseo automático de encabezados en \texttt{CargaExperimentos}, se identificó una heterogeneidad crítica de muestreo respecto del Laboratorio 1: ocho de los nueve ensayos (\texttt{01} y \texttt{03}--\texttt{09}) declaran explícitamente \texttt{\# framerate: 16 fps} ($\Delta t = 0.0625\text{ s}$), mientras que únicamente \texttt{uni\_corr\_500\_02} fue registrado a \texttt{25 fps} ($\Delta t = 0.0400\text{ s}$, con altura fija $z = 1.760\text{ m}$). En el Laboratorio 1, al aplicarse un valor uniforme de $25\text{ FPS}$, las velocidades y flujos de ocho ensayos quedaron escalados por un factor $25/16 = 1.5625$. La extracción automática del \texttt{framerate} nativo de cada archivo corrige la velocidad libre de \texttt{Exp 01} desde $2.28\text{ m/s}$ a $1.46\text{ m/s}$ y restablece la consistencia física monótona entre los nueve experimentos (Tabla~\ref{tab:validacion}).
 
 \begin{table}[H]
 \centering
 \scriptsize
 \caption{Condiciones geométricas, frecuencia nativa PeTrack y auditoría de validación por experimento.}
 \label{tab:validacion}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccccc}
 \toprule
 \textbf{Experimento} & \textbf{FPS} & \textbf{Sentido} & $b_1$ (m) & $b_2$ (m) & \textbf{Crudos} & \textbf{Excl. $z\le 0$} & \textbf{Válidos} & \textbf{Peatones} & \textbf{Fuera $y\in[0,5]$} \\
@@ -105,7 +115,7 @@ Cada archivo PeTrack contiene encabezados precedidos por \texttt{\#} y cinco col
 \midrule
 \textbf{Total Global}       & ---  & ---           & ---  & ---  & \textbf{2\,648\,951} & \textbf{8} & \textbf{2\,648\,943} & \textbf{6\,898} & \textbf{1\,363} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Validación, limpieza y organización tabular con Pandas}
@@ -126,13 +136,14 @@ Asignando a cada rapidez $v_i$ el instante central del intervalo $t^{(v)}_i = \f
 \end{equation}
 Las métricas acumuladas por individuo ($D_r$, $v_{\max}$, $\bar{v}_p$, $E = D/D_r$) se agregan mediante \texttt{np.add.\allowbreak reduceat} y \texttt{np.maximum.\allowbreak reduceat}.
 
-El Cuadro~\ref{tab:benchmark} resume la comparación experimental ($5$ repeticiones por ensayo y $3$ globales) entre el cálculo iterativo del Laboratorio 1 y el kernel vectorizado en NumPy. El tiempo global desciende desde $4\,702.2\text{ ms}$ hasta \textbf{$73.9\text{ ms}$} (\textit{speedup} global de \textbf{$63.6\times$}, alcanzando \textbf{$150.9\times$} en \texttt{Exp 01} cuando los vectores residen íntegramente en caché del procesador), manteniendo una discrepancia numérica máxima de $1.99 \times 10^{-13}$, equivalente a precisión de máquina IEEE 754. Mientras que la vectorización elimina la sobrecarga interpretativa de Python y explota instrucciones vectoriales en C, presenta como limitación un requerimiento de memoria RAM contigua $O(N)$ para arreglos intermedios.
+El Tabla~\ref{tab:benchmark} resume la comparación experimental ($5$ repeticiones por ensayo y $3$ globales) entre el cálculo iterativo del Laboratorio 1 y el kernel vectorizado en NumPy. El tiempo global desciende desde $4\,702.2\text{ ms}$ hasta \textbf{$73.9\text{ ms}$} (\textit{speedup} global de \textbf{$63.6\times$}, alcanzando \textbf{$150.9\times$} en \texttt{Exp 01} cuando los vectores residen íntegramente en caché del procesador), manteniendo una discrepancia numérica máxima de $1.99 \times 10^{-13}$, equivalente a precisión de máquina IEEE 754. Mientras que la vectorización elimina la sobrecarga interpretativa de Python y explota instrucciones vectoriales en C, presenta como limitación un requerimiento de memoria RAM contigua $O(N)$ para arreglos intermedios.
 
 \begin{table}[H]
 \centering
 \scriptsize
 \caption{Comparación de tiempos de ejecución y consistencia numérica: Lab 1 iterativo vs. NumPy vectorizado.}
 \label{tab:benchmark}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccc}
 \toprule
 \textbf{Experimento} & $N$ \textbf{obs.} & \textbf{Peatones} & \textbf{Mediana Lab 1 (ms)} & \textbf{Mediana NumPy (ms)} & \textbf{DE NumPy (ms)} & \textbf{Speedup} & \textbf{Máx. $|\Delta|$} \\
@@ -149,21 +160,23 @@ El Cuadro~\ref{tab:benchmark} resume la comparación experimental ($5$ repeticio
 \midrule
 \textbf{Total Global}       & \textbf{2\,648\,943} & \textbf{6\,898} & \textbf{4702.24} & \textbf{73.89} & \textbf{0.19} & \textbf{63.6$\times$} & \textbf{$1.99 \times 10^{-13}$} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 % ==================== SECCIÓN 3 ====================
+\newpage
 \section{Análisis estadístico y visualización}
 
 \subsection{Estadística descriptiva y efecto de la unidad de análisis}
 
-El Cuadro~\ref{tab:estadisticos} reporta los indicadores descriptivos calculados en dos unidades de análisis: (a) \textit{rapidez instantánea por paso} ($v_i$), que pondera implícitamente por tiempo de exposición en el corredor, y (b) \textit{velocidad media por peatón} ($\bar{v}_p$), que pondera equitativamente a cada individuo. En flujo libre (\texttt{Exp 01}), ambas medias coinciden en $1.45\text{--}1.46\text{ m/s}$, mientras que en congestión severa (\texttt{Exp 09}) la media instantánea ($0.191\text{ m/s}$, mediana $0.116\text{ m/s}$) resulta un $42.1\%$ inferior a la media por peatón ($0.330\text{ m/s}$, mediana $0.196\text{ m/s}$), debido a que los peatones atrapados frente al cuello de botella permanecen más de $120\text{ s}$ generando miles de observaciones cuasi-estáticas.
+El Tabla~\ref{tab:estadisticos} reporta los indicadores descriptivos calculados en dos unidades de análisis: (a) \textit{rapidez instantánea por paso} ($v_i$), que pondera implícitamente por tiempo de exposición en el corredor, y (b) \textit{velocidad media por peatón} ($\bar{v}_p$), que pondera equitativamente a cada individuo. En flujo libre (\texttt{Exp 01}), ambas medias coinciden en $1.45\text{--}1.46\text{ m/s}$, mientras que en congestión severa (\texttt{Exp 09}) la media instantánea ($0.191\text{ m/s}$, mediana $0.116\text{ m/s}$) resulta un $42.1\%$ inferior a la media por peatón ($0.330\text{ m/s}$, mediana $0.196\text{ m/s}$), debido a que los peatones atrapados frente al cuello de botella permanecen más de $120\text{ s}$ generando miles de observaciones cuasi-estáticas.
 
 \begin{table}[H]
 \centering
 \scriptsize
 \caption{Estadísticos descriptivos de velocidad ($\text{m/s}$, varianza en $\text{m}^2/\text{s}^2$) en ambas unidades de análisis.}
 \label{tab:estadisticos}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{llccccccccccc}
 \toprule
 \textbf{Exp.} & \textbf{Unidad} & $n$ & \textbf{Media} & \textbf{Med.} & \textbf{Mín} & \textbf{Máx} & \textbf{Var.} & \textbf{DE} & $Q_1$ & $Q_3$ & \textbf{IQR} & $P_{10}$--$P_{90}$ \\
@@ -187,7 +200,7 @@ El Cuadro~\ref{tab:estadisticos} reporta los indicadores descriptivos calculados
 09 & Inst.  & 572\,067 & 0.191 & 0.116 & 0.000 & 6.132 & 0.063 & 0.251 & 0.048 & 0.238 & 0.190 & 0.02--0.42 \\
 09 & Peatón & 439     & 0.330 & 0.196 & 0.014 & 2.556 & 0.134 & 0.366 & 0.143 & 0.350 & 0.207 & 0.11--0.67 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Distribuciones de velocidad y clasificación de valores atípicos (IQR)}
@@ -198,21 +211,21 @@ Bajo el criterio $v_i < Q_1 - 1.5\,\text{IQR}$ o $v_i > Q_3 + 1.5\,\text{IQR}$, 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\textwidth]{../results/graficos/01_trayectorias_espaciales.png}
+    \includegraphics[width=0.98\textwidth]{graficos/01_trayectorias_espaciales.png}
     \caption{Trayectorias espaciales muestreadas coloreadas por rapidez instantánea en cuatro regímenes representativos.}
     \label{fig:vis1}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\textwidth]{../results/graficos/02_histograma_velocidades.png}
+    \includegraphics[width=0.98\textwidth]{graficos/02_histograma_velocidades.png}
     \caption{Histogramas normalizados y densidades empíricas de rapidez instantánea (A) y efecto de la unidad de análisis (B).}
     \label{fig:vis2}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.96\textwidth]{../results/graficos/03_boxplot_velocidades_experimento.png}
+    \includegraphics[width=0.96\textwidth]{graficos/03_boxplot_velocidades_experimento.png}
     \caption{Diagramas de caja comparativos de rapidez instantánea (A) y velocidad media por peatón (B) entre experimentos.}
     \label{fig:vis3}
 \end{figure}
@@ -223,7 +236,7 @@ La Figura~\ref{fig:vis4} compara la serie temporal original con la media móvil 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\textwidth]{../results/graficos/04_serie_temporal_velocidad_suavizado.png}
+    \includegraphics[width=0.98\textwidth]{graficos/04_serie_temporal_velocidad_suavizado.png}
     \caption{Series temporales individuales y colectivas de rapidez original frente a media móvil con distintos tamaños de ventana $k$. En el panel colectivo solo se grafican los fotogramas con al menos 5 peatones en el área central, para evitar promedios dominados por uno o dos individuos al inicio y al final del ensayo.}
     \label{fig:vis4}
 \end{figure}
@@ -234,12 +247,13 @@ Mediante agregación 2D en NumPy ($32 \times 20$ celdas de $0.25 \times 0.25\tex
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.96\textwidth]{../results/graficos/05_mapa_calor_espacial.png}
+    \includegraphics[width=0.96\textwidth]{graficos/05_mapa_calor_espacial.png}
     \caption{Mapas de calor en el ROI central: frecuencia acumulada de observaciones (izquierda) vs. densidad instantánea media (derecha).}
     \label{fig:vis5}
 \end{figure}
 
 % ==================== SECCIÓN 4 ====================
+\newpage
 \section{Modelado matemático}
 
 Con el propósito de vincular el comportamiento microscópico individual con la dinámica colectiva del corredor peatonal, se formuló un modelo matemático continuo que relaciona el espaciamiento local disponible alrededor de cada peatón con su rapidez instantánea de desplazamiento. Todo el procesamiento espacial y de optimización no lineal se implementó mediante el módulo \texttt{stages/modelado.py} sobre el conjunto consolidado de los nueve ensayos experimentales ($N = 1\,905\,023$ observaciones instantáneas válidas dentro de la región central de interés).
@@ -286,6 +300,7 @@ A partir de la matriz de covarianza asintótica $\boldsymbol{\Sigma} = \text{Cov
     \centering
     \caption{Parámetros estimados, errores estándar ($\text{SE}$) e intervalos de confianza al $95\%$ para el ajuste global consolidado ($N = 1\,905\,023$ observaciones).}
     \label{tab:parametros_modelos_global}
+    \resizebox{\textwidth}{!}{%
     \begin{tabular}{llcccc}
         \toprule
         \textbf{Modelo} & \textbf{Parámetro} & \textbf{Unidad} & \textbf{Estimación} & \textbf{Error Estándar ($\text{SE}$)} & \textbf{$\text{IC}_{95\%}$} \\
@@ -297,14 +312,14 @@ A partir de la matriz de covarianza asintótica $\boldsymbol{\Sigma} = \text{Cov
         Weidmann & $T$ & $\text{s}$ & $\phantom{-}0.614040$ & $0.001126$ & $[\phantom{-}0.611834,\; \phantom{-}0.616247]$ \\
         Weidmann & $\ell$ & $\text{m}$ & $\phantom{-}0.539778$ & $0.000485$ & $[\phantom{-}0.538827,\; \phantom{-}0.540728]$ \\
         \bottomrule
-    \end{tabular}
+    \end{tabular}}
 \end{table}
 
 En el modelo lineal, la pendiente $b = 0.804\,\text{s}^{-1}$ indica que cada metro adicional de espaciamiento medio se asocia, en promedio, a $0.80\,\text{m/s}$ más de rapidez. El intercepto $a = -0.250\,\text{m/s}$ no tiene interpretación física directa, porque $\bar{s}_{10} = 0$ es imposible; su único papel es fijar el espaciamiento de detención aparente $-a/b = 0.31\,\text{m}$, menor que el tamaño corporal $\ell$ estimado por Weidmann. Los parámetros de Weidmann presentan errores estándar pequeños (que, por la autocorrelación de las observaciones, subestiman la incertidumbre real) y valores físicamente plausibles: una rapidez deseada en flujo libre de $v_0 = 1.679\,\text{m/s}$, un tiempo de adaptación de $T = 0.614\,\text{s}$ y un espaciamiento mínimo efectivo de bloqueo de $\ell = 0.540\,\text{m}$ (coherente con el espacio corporal proyectado de un peatón en marcha).
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\textwidth]{../results/graficos/06_espaciamiento_vs_velocidad.png}
+    \includegraphics[width=0.98\textwidth]{graficos/06_espaciamiento_vs_velocidad.png}
     \caption{Relación empírica entre el espaciamiento medio a $K=10$ vecinos ($\bar{s}_{10}$) y la rapidez instantánea ($v$). \textbf{(A)} Nube global de observaciones, medias agrupadas por intervalo ($\pm 1\sigma$) y curvas ajustadas para los modelos Lineal y de Weidmann. \textbf{(B)} Trayectorias medias por régimen experimental contrastadas frente a la curva global de Weidmann.}
     \label{fig:vis6_espaciamiento_velocidad}
 \end{figure}
@@ -317,7 +332,7 @@ Para evaluar la calidad del ajuste se calcularon el error cuadrático medio ($\t
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\textwidth]{../results/graficos/07_grafico_residuos.png}
+    \includegraphics[width=0.98\textwidth]{graficos/07_grafico_residuos.png}
     \caption{Diagnóstico de residuos $e_i = v_i - \hat{v}_i$ frente al espaciamiento $\bar{s}_{10}$ y distribución marginal de errores para el modelo Lineal (izquierda) y el modelo de Weidmann (derecha), incluyendo el sesgo medio local y la banda móvil de $\pm 1\sigma$.}
     \label{fig:vis7_residuos}
 \end{figure}
@@ -325,7 +340,8 @@ Para evaluar la calidad del ajuste se calcularon el error cuadrático medio ($\t
 El análisis diagnóstico de la Figura~\ref{fig:vis7_residuos} revela cuatro hallazgos fundamentales:
 \begin{itemize}
     \item \textbf{Eliminación del sesgo estructural:} En el modelo lineal (panel superior izquierdo), el sesgo medio local describe una curva sistemática con sobreestimación en congestión extrema ($\bar{s}_{10} < 0.8\,\text{m}$), subestimación en el régimen intermedio ($\bar{s}_{10} \in [1.1, 1.8]\,\text{m}$, alcanzando $+0.15\,\text{m/s}$) y una fuerte deriva negativa en flujo libre ($\bar{s}_{10} > 2.0\,\text{m}$, llegando a $-0.32\,\text{m/s}$). En el modelo de Weidmann (panel superior derecho), el sesgo medio local permanece centrado alrededor de $e = 0$ en todo el dominio.
-    \item \textbf{Localización de los errores grandes:} Los residuos con $|e_i| > 1\,\text{m/s}$ son escasos ($1.51\%$ de los pares en el modelo lineal y $1.19\%$ en Weidmann; percentil 99 de $|e_i|$ igual a $1.12$ y $1.05\,\text{m/s}$, respectivamente), pero no se distribuyen al azar: en Weidmann el $97.9\%$ son positivos (el modelo subestima), corresponden a rapideces medias de $1.98\,\text{m/s}$ y a espaciamientos mayores que el típico (mediana de $\bar{s}_{10}$ de $1.08\,\text{m}$ frente a $0.89\,\text{m}$ global). Se concentran en \texttt{Exp 01} ($10.5\%$ de sus pares) y \texttt{Exp 03} ($4.4\%$), y caen por debajo de $1\%$ en \texttt{Exp 07}--\texttt{Exp 09}. Corresponden a picos breves de rapidez por oscilación del seguimiento o aceleraciones puntuales, que ningún modelo determinista basado solo en $\bar{s}_{10}$ puede reproducir.\n    \item \textbf{Heterocedasticidad y variabilidad intrínseca:} La dispersión residual ($\pm 1\sigma$ local) no es constante: es reducida en alta congestión ($\sigma \approx 0.15\,\text{m/s}$, donde todos los peatones están restringidos por la multitud) y crece hacia régimen fluido ($\sigma \approx 0.42\,\text{m/s}$), reflejando las diferencias individuales de ritmo preferido de caminata. Esta variabilidad inter-individual natural explica por qué el $R^2$ instantáneo global alcanza $0.4035$ en Weidmann frente a $0.3632$ en el modelo lineal.
+    \item \textbf{Localización de los errores grandes:} Los residuos con $|e_i| > 1\,\text{m/s}$ son escasos ($1.51\%$ de los pares en el modelo lineal y $1.19\%$ en Weidmann; percentil 99 de $|e_i|$ igual a $1.12$ y $1.05\,\text{m/s}$, respectivamente), pero no se distribuyen al azar: en Weidmann el $97.9\%$ son positivos (el modelo subestima), corresponden a rapideces medias de $1.98\,\text{m/s}$ y a espaciamientos mayores que el típico (mediana de $\bar{s}_{10}$ de $1.08\,\text{m}$ frente a $0.89\,\text{m}$ global). Se concentran en \texttt{Exp 01} ($10.5\%$ de sus pares) y \texttt{Exp 03} ($4.4\%$), y caen por debajo de $1\%$ en \texttt{Exp 07}--\texttt{Exp 09}. Corresponden a picos breves de rapidez por oscilación del seguimiento o aceleraciones puntuales, que ningún modelo determinista basado solo en $\bar{s}_{10}$ puede reproducir.
+    \item \textbf{Heterocedasticidad y variabilidad intrínseca:} La dispersión residual ($\pm 1\sigma$ local) no es constante: es reducida en alta congestión ($\sigma \approx 0.15\,\text{m/s}$, donde todos los peatones están restringidos por la multitud) y crece hacia régimen fluido ($\sigma \approx 0.42\,\text{m/s}$), reflejando las diferencias individuales de ritmo preferido de caminata. Esta variabilidad inter-individual natural explica por qué el $R^2$ instantáneo global alcanza $0.4035$ en Weidmann frente a $0.3632$ en el modelo lineal.
     \item \textbf{Identificabilidad en ajustes por experimento aislado:} Al ajustar Weidmann de forma independiente dentro de un único ensayo con rango estrecho de espaciamientos (por ejemplo, \texttt{Exp 01} en flujo libre o \texttt{Exp 06}), la curva local es prácticamente plana o rectilínea. En dichas condiciones, los parámetros $(v_0, T, \ell)$ pierden identificabilidad conjunta (presentando altas correlaciones en $\text{Cov}(\hat{\boldsymbol{\theta}})$ o alcanzando las cotas de optimización), lo que demuestra la necesidad de calibrar el modelo fundamental combinando ensayos que cubran desde flujo libre hasta congestión severa.
 \end{itemize}
 
@@ -342,6 +358,7 @@ Debido a que las observaciones consecutivas de una misma trayectoria están fuer
     \centering
     \caption{Desempeño dentro de muestra y validación fuera de muestra (bloques temporales contiguos $75\%/25\%$ y validación cruzada entre experimentos independientes).}
     \label{tab:metricas_validacion}
+    \resizebox{\textwidth}{!}{%
     \begin{tabular}{lcccccc}
         \toprule
         & \multicolumn{3}{c}{\textbf{Modelo Lineal}} & \multicolumn{3}{c}{\textbf{Modelo de Weidmann}} \\
@@ -363,10 +380,10 @@ Debido a que las observaciones consecutivas de una misma trayectoria están fuer
         \texttt{Exp 08} ($N=315\,273$) & $0.079416$ & $0.281808$ & --- & $0.083450$ & $0.288877$ & --- \\
         \texttt{Exp 09} ($N=472\,272$) & $0.136288$ & $0.369172$ & --- & $0.113904$ & $0.337497$ & --- \\
         \bottomrule
-    \end{tabular}
+    \end{tabular}}
 \end{table}
 
-Los resultados del Cuadro~\ref{tab:metricas_validacion} favorecen al modelo de Weidmann en el conjunto, aunque no en todos los ensayos:
+Los resultados del Tabla~\ref{tab:metricas_validacion} favorecen al modelo de Weidmann en el conjunto, aunque no en todos los ensayos:
 \begin{itemize}
     \item En la \textbf{prueba temporal contigua ($25\%$ final)}, Weidmann reduce el $\text{MSE}$ en un $9.46\%$ (de $0.0948$ a $0.0858\,\text{m}^2/\text{s}^2$) y eleva el coeficiente de determinación fuera de muestra $R^2_{\text{test}}$ de $0.1928$ a $0.2692$.
     \item En la \textbf{validación cruzada entre experimentos completos}, la ventaja de la formulación exponencial aparece al extrapolar hacia los extremos de densidad: al reservar el ensayo de flujo libre \texttt{Exp 01}, el modelo lineal acumula un error $\text{RMSE} = 1.0657\,\text{m/s}$ debido a su extrapolación ilimitada, mientras que Weidmann lo acota a $\text{RMSE} = 0.6185\,\text{m/s}$ (una reducción del $42.0\%$). En el ensayo de máxima congestión (\texttt{Exp 09}), Weidmann reduce el $\text{RMSE}$ en un $8.6\%$ ($0.3375$ frente a $0.3692\,\text{m/s}$). En cambio, en los ensayos de densidad intermedia-alta \texttt{Exp 06}, \texttt{07} y \texttt{08}, cuyo $\bar{s}_{10}$ queda dentro del rango cubierto por los demás ensayos, el modelo lineal predice levemente mejor (Weidmann empeora el $\text{RMSE}$ entre un $0.9\%$ y un $4.7\%$).
@@ -376,22 +393,24 @@ Los resultados del Cuadro~\ref{tab:metricas_validacion} favorecen al modelo de W
 En consecuencia, el modelo de Weidmann es preferible por su coherencia física (asíntota $v_0$, ausencia de velocidades negativas) y por su mejor desempeño global y en extrapolación, pero su ventaja frente al modelo lineal dentro del rango interpolado es pequeña y la relación espaciamiento--velocidad deja sin explicar la mayor parte de la variabilidad individual.
 
 \begin{itemize}
-    \item \textbf{Identificabilidad de los ajustes por experimento:} en \texttt{Exp 01}, \texttt{02}, \texttt{05}, \texttt{06} y \texttt{09} al menos un parámetro de Weidmann queda sobre una cota física ($\ell = 0.1\,\text{m}$ o $v_0 = 2.5\,\text{m/s}$), por lo que sus $\text{IC}_{95\%}$ no se informan (véase \texttt{results/modelos\_parametros.csv}). Solo \texttt{03}, \texttt{04}, \texttt{07} y \texttt{08} entregan parámetros identificables. Además, los $\text{IC}_{95\%}$ globales del Cuadro~\ref{tab:parametros_modelos_global} son muy estrechos porque suponen observaciones independientes; la fuerte autocorrelación temporal entre fotogramas consecutivos hace que subestimen la incertidumbre real.
+    \item \textbf{Identificabilidad de los ajustes por experimento:} en \texttt{Exp 01}, \texttt{02}, \texttt{05}, \texttt{06} y \texttt{09} al menos un parámetro de Weidmann queda sobre una cota física ($\ell = 0.1\,\text{m}$ o $v_0 = 2.5\,\text{m/s}$), por lo que sus $\text{IC}_{95\%}$ no se informan (véase \texttt{results/\allowbreak modelos\_parametros.csv}). Solo \texttt{03}, \texttt{04}, \texttt{07} y \texttt{08} entregan parámetros identificables. Además, los $\text{IC}_{95\%}$ globales del Tabla~\ref{tab:parametros_modelos_global} son muy estrechos porque suponen observaciones independientes; la fuerte autocorrelación temporal entre fotogramas consecutivos hace que subestimen la incertidumbre real.
 \end{itemize}
 
 
 % ==================== SECCIÓN 5 ====================
+\newpage
 \section{Análisis de flujo y comparación de experimentos}
 
 \subsection{Flujo de cruce transversal frente a flujo específico fundamental}
 
-El Cuadro~\ref{tab:flujo} y la Figura~\ref{fig:vis8} contrastan el flujo de cruce medido en $x = 0.0\text{ m}$ ($J = N/\Delta t$ y $J_s = J/W$) con el flujo específico obtenido mediante la relación fundamental hidrodinámica en el área central ($\bar{q} = \langle\rho(t)\,v_{\text{ROI}}(t)\rangle_t$).
+El Tabla~\ref{tab:flujo} y la Figura~\ref{fig:vis8} contrastan el flujo de cruce medido en $x = 0.0\text{ m}$ ($J = N/\Delta t$ y $J_s = J/W$) con el flujo específico obtenido mediante la relación fundamental hidrodinámica en el área central ($\bar{q} = \langle\rho(t)\,v_{\text{ROI}}(t)\rangle_t$).
 
 \begin{table}[H]
 \centering
 \scriptsize
 \caption{Comparación multi-experimento de densidad, velocidad, flujo de cruce, flujo fundamental y eficiencia.}
 \label{tab:flujo}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccccccc}
 \toprule
 \textbf{Exp.} & $b_1 \to b_2$ (m) & $\bar{\rho}$ ($\text{p/m}^2$) & $\bar{v}_p$ (m/s) & $v_{\text{inst}}$ (m/s) & $J$ (p/s) & $J_s = J/W$ & $\bar{q} = \langle\rho v\rangle$ & \textbf{Dif. $\bar{q}$ vs $J_s$} & $\bar{E}$ & \textbf{\% Det.} \\
@@ -406,14 +425,14 @@ El Cuadro~\ref{tab:flujo} y la Figura~\ref{fig:vis8} contrastan el flujo de cruc
 08 & $2.0 \to 5.0$ & 2.303 & 0.519 & 0.438 & 4.461 & 0.892 & 0.955 & $+7.0\%$  & 0.899 & 15.8\% \\
 09 & $5.0 \to 1.0$ & 2.500 & 0.330 & 0.191 & 1.286 & 0.257 & 0.441 & \textbf{$+71.4\%$} & 0.565 & 62.9\% \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 El diagrama fundamental (Figura~\ref{fig:vis8}B) exhibe tres regímenes bien definidos: crecimiento subcrítico entre $0.25$ y $1.26\text{ p/m}^2$, una \textbf{meseta de capacidad máxima} en $\rho \in [1.26, 1.82]\text{ p/m}^2$ (\texttt{Exp 03}--\texttt{05}, con $J_{\max} = 6.04\text{ p/s}$ y $J_s = 1.21\text{ p/(m}\cdot\text{s)}$), y degradación hipercrítica para $\rho > 1.95\text{ p/m}^2$, culminando en el colapso de \texttt{Exp 09} ($J = 1.29\text{ p/s}$). En condiciones de flujo cuasi-uniforme y rectilíneo (\texttt{Exp 02}--\texttt{08}, $\bar{E} \ge 0.90$), $J_s$ y $\bar{q}$ concuerdan dentro de un $\pm 7\%$. En cambio, en \texttt{Exp 09}, $\bar{q}$ sobreestima a $J_s$ en un $+71.4\%$ porque: (i) la rapidez escalar $v_i$ incluye desplazamientos laterales de esquive ($\bar{E} = 0.565$) que no cruzan $x=0$; (ii) la capacidad efectiva está limitada por la puerta $b_2 = 1.0\text{ m}$ y no por $W = 5.0\text{ m}$; y (iii) parte de los individuos evacúa lateralmente por salidas de emergencia. Temporalmente (Figura~\ref{fig:vis8}C), \texttt{Exp 09} sufre un bloqueo completo ($J(t) = 0\text{ p/s}$) entre $t = 72\text{ s}$ y $t = 135\text{ s}$.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\textwidth]{../results/graficos/08_comparacion_flujo_densidad.png}
+    \includegraphics[width=0.98\textwidth]{graficos/08_comparacion_flujo_densidad.png}
     \caption{Diagramas fundamentales Velocidad--Densidad (A), Flujo específico de cruce vs. relación fundamental (B) y evolución temporal $J(t)$ (C).}
     \label{fig:vis8}
 \end{figure}
@@ -423,11 +442,12 @@ El diagrama fundamental (Figura~\ref{fig:vis8}B) exhibe tres regímenes bien def
 Entre los nueve experimentos, la velocidad media exhibe una correlación inversa casi perfecta con la densidad media ($r = -0.9960$ por peatón; pendiente de $-0.471\text{ m/s}$ por $\text{p/m}^2$). Sin embargo, estas asociaciones estadísticas no implican que la densidad media del ROI sea el único factor causal: ensayos con idéntica geometría (\texttt{Exp 03} y \texttt{Exp 07}, $5.0 \to 3.0\text{ m}$) operan en densidades distintas, posiblemente por diferencias en el ritmo de llegada aguas arriba, y el colapso abrupto entre \texttt{Exp 08} ($\rho = 2.30\text{ p/m}^2$, $J = 4.46\text{ p/s}$) y \texttt{Exp 09} ($\rho = 2.50\text{ p/m}^2$, $J = 1.29\text{ p/s}$) coincide con el cambio en la condición de borde de salida ($b_2 = 5.0\text{ m}$ frente a $b_2 = 1.0\text{ m}$, reducida luego a $0.6\text{ m}$ durante el ensayo), aunque la asociación no basta para atribuirle la causa (Sección~6.2). Finalmente, la interpretación debe ponderar las limitaciones inherentes del seguimiento óptico de cabeza en PeTrack (oscilación postural $\sim 2\text{ Hz}$, heterogeneidad $16/25\text{ FPS}$ y $213$ artefactos periféricos $>5\text{ m/s}$) y de los estimadores discretos sobre ventanas finitas.
 
 % ==================== SECCIÓN 6 ====================
+\newpage
 \section{Discusión y conclusiones}
 
 \subsection{Comparación transversal entre condiciones experimentales}
 
-El Cuadro~\ref{tab:transversal} reúne, para cada ensayo, los indicadores de velocidad, dispersión, ocupación, flujo, espaciamiento y modelado obtenidos en las secciones anteriores. Todos provienen de \texttt{results/comparacion\_experimentos.csv} y \texttt{results/comparacion.json}.
+El Tabla~\ref{tab:transversal} reúne, para cada ensayo, los indicadores de velocidad, dispersión, ocupación, flujo, espaciamiento y modelado obtenidos en las secciones anteriores. Todos provienen de \texttt{results/\allowbreak comparacion\_experimentos.csv} y \texttt{results/\allowbreak comparacion.json}.
 
 \begin{table}[H]
 \centering
@@ -468,7 +488,7 @@ Las relaciones anteriores son asociaciones observadas entre nueve ensayos y no p
 \begin{enumerate}
     \item \textbf{Muestra pequeña y no aleatorizada.} Las correlaciones entre experimentos se calculan con $n = 9$ puntos, y las condiciones no se asignaron al azar: la densidad se reguló modificando los anchos $b_1$ y $b_2$, de modo que geometría, densidad y espaciamiento varían juntos.
     \item \textbf{Variables confundidas.} Ensayos con la misma geometría alcanzan densidades distintas (\texttt{03} y \texttt{07}: $1.26$ frente a $2.10\text{ p/m}^2$; \texttt{02} y \texttt{08}: $0.69$ frente a $2.30\text{ p/m}^2$), lo que indica que influyen otras condiciones no registradas en los archivos de trayectorias, como el ritmo de ingreso de los participantes. A la vez, $\bar{s}_{10}$ y $\bar{\rho}$ son casi intercambiables (Sección~6.1), por lo que atribuir la reducción de velocidad al espaciamiento y no a la densidad, o viceversa, excede lo que los datos permiten.
-    \item \textbf{Condiciones que cambian durante el ensayo.} Según la documentación del archivo de datos (Forschungszentrum Jülich, 2013), en \texttt{Exp 08} la salida se amplió a $5.0\text{ m}$ cerca del minuto 1:30, y en \texttt{Exp 09} se redujo de $1.0$ a $0.6\text{ m}$ cerca del minuto 2:40 y se abrieron salidas de emergencia cerca del minuto 4:15. Los valores de $b_2$ del Cuadro~\ref{tab:transversal} son, por lo tanto, los iniciales, y los promedios de esos dos ensayos mezclan regímenes distintos.
+    \item \textbf{Condiciones que cambian durante el ensayo.} Según la documentación del archivo de datos (Forschungszentrum Jülich, 2013), en \texttt{Exp 08} la salida se amplió a $5.0\text{ m}$ cerca del minuto 1:30, y en \texttt{Exp 09} se redujo de $1.0$ a $0.6\text{ m}$ cerca del minuto 2:40 y se abrieron salidas de emergencia cerca del minuto 4:15. Los valores de $b_2$ del Tabla~\ref{tab:transversal} son, por lo tanto, los iniciales, y los promedios de esos dos ensayos mezclan regímenes distintos.
     \item \textbf{Mecanismos alternativos.} El sesgo negativo de \texttt{Exp 09} ($e_W = -0.17\text{ m/s}$) muestra que, a igual espaciamiento, sus peatones avanzan más lento que en el resto. Esto es consistente con que la salida estrecha imponga una capacidad máxima de descarga independiente del espacio local, pero los datos no permiten distinguir esa explicación de otras, como cambios de comportamiento ante la espera prolongada.
 \end{enumerate}
 En síntesis, los datos respaldan que menor espaciamiento y mayor densidad \emph{se asocian} con menor velocidad, de forma consistente y no lineal; no respaldan afirmar que el espaciamiento sea la causa única o principal de las diferencias entre ensayos.
@@ -490,7 +510,7 @@ En síntesis, los datos respaldan que menor espaciamiento y mayor densidad \emph
 
 \begin{itemize}
     \item \textbf{Medición.} PeTrack sigue la cabeza de cada persona, por lo que la rapidez instantánea incluye la oscilación del paso ($\sim 2\text{ Hz}$) y saltos de seguimiento; se excluyeron del ajuste solo los $v > 5\text{ m/s}$, y el resto de los valores atípicos permanecen en los análisis.
-    \item \textbf{Muestreo.} El ensayo \texttt{02} se registró a $25\text{ FPS}$ y desde otra cámara, mientras que los demás se registraron a $16\text{ FPS}$; además, el Laboratorio 1 había asumido $25\text{ FPS}$ para todos. La revisión \texttt{qa/consistencia\_lab1.py} confirma que, corrigiendo este factor, las magnitudes del Laboratorio 1 se reproducen con un error relativo menor a $10^{-9}$, salvo las que dependen de decisiones de limpieza nuevas (exclusión de registros fuera del ancho del corredor y umbral de detención).
+    \item \textbf{Muestreo.} El ensayo \texttt{02} se registró a $25\text{ FPS}$ y desde otra cámara, mientras que los demás se registraron a $16\text{ FPS}$; además, el Laboratorio 1 había asumido $25\text{ FPS}$ para todos. La revisión \texttt{qa/\allowbreak consistencia\_lab1.py} confirma que, corrigiendo este factor, las magnitudes del Laboratorio 1 se reproducen con un error relativo menor a $10^{-9}$, salvo las que dependen de decisiones de limpieza nuevas (exclusión de registros fuera del ancho del corredor y umbral de detención).
     \item \textbf{Dependencia temporal.} Los errores estándar de \texttt{curve\_fit} suponen errores independientes, lo que no se cumple en series de 16 fotogramas por segundo. La validación por bloques temporales mitiga la fuga de información, pero en \texttt{Exp 08} y \texttt{Exp 09} los bloques de ajuste y prueba no corresponden a la misma geometría, porque la salida cambió durante el ensayo.
     \item \textbf{Modelo.} $\bar{s}_{10}$ resume el entorno en un solo número isótropo: no distingue entre vecinos delante y detrás, ni la dirección de marcha. Además, exigir $10$ vecinos excluye los instantes de muy baja ocupación, lo que reduce la muestra de flujo libre (\texttt{Exp 01} aporta solo $12\,130$ pares).
     \item \textbf{Generalización.} Los nueve ensayos corresponden a un único corredor, un único grupo de participantes y flujo unidireccional; las conclusiones no deben extrapolarse a otras geometrías o tipos de flujo sin nuevos datos.
@@ -501,6 +521,7 @@ En síntesis, los datos respaldan que menor espaciamiento y mayor densidad \emph
 El \textit{pipeline} desarrollado procesa de forma reproducible los $2.65$ millones de registros, reproduce los resultados del Laboratorio 1 una vez corregida la frecuencia de muestreo y genera automáticamente todas las tablas, figuras y ajustes solicitados. Los resultados muestran que la velocidad peatonal disminuye de forma consistente y no lineal a medida que se reduce el espacio disponible, y que el flujo alcanza un máximo de aproximadamente $1.2\text{ p/(m}\cdot\text{s)}$ a densidades intermedias. El modelo de Weidmann describe esta relación mejor que el modelo lineal, sobre todo por su comportamiento físicamente coherente en los extremos, aunque su ventaja numérica es moderada. Sin embargo, el espaciamiento local explica poco de la variabilidad individual dentro de cada ensayo, y la persistencia de sesgos sistemáticos entre condiciones (en especial en el ensayo con salida estrecha) indica que la geometría y la dinámica de cada ensayo influyen en la velocidad más allá de lo que captura $\bar{s}_{10}$. Estas conclusiones describen asociaciones entre condiciones experimentales y no relaciones causales demostradas.
 
 % ==================== SECCIÓN 7 ====================
+\newpage
 \section{Referencias}
 \subsection*{Datos experimentales}
 \begin{itemize}

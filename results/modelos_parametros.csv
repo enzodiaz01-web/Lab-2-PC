@@ -7,8 +7,8 @@ GLOBAL,Weidmann,l,m,0.539778,0.000485,0.538827,0.540728,False,True,1905023
 uni_corr_500_01,Lineal,a,m/s,1.398952,0.025334,1.349297,1.448606,False,True,12130
 uni_corr_500_01,Lineal,b,s^-1,0.030007,0.008940,0.012486,0.047529,False,True,12130
 uni_corr_500_01,Weidmann,v0,m/s,1.481952,0.005987,,,False,False,12130
-uni_corr_500_01,Weidmann,T,s,0.100000,113.517618,,,True,False,12130
-uni_corr_500_01,Weidmann,l,m,0.100000,1692.726749,,,True,False,12130
+uni_corr_500_01,Weidmann,T,s,0.100000,113.512863,,,True,False,12130
+uni_corr_500_01,Weidmann,l,m,0.100000,1692.652843,,,True,False,12130
 uni_corr_500_02,Lineal,a,m/s,0.991437,0.003577,0.984425,0.998448,False,True,130471
 uni_corr_500_02,Lineal,b,s^-1,0.118843,0.002221,0.114490,0.123195,False,True,130471
 uni_corr_500_02,Weidmann,v0,m/s,1.253876,0.004312,,,False,False,130471
