@@ -1,7 +1,7 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[spanish,es-tabla]{babel}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
 \usepackage{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
@@ -124,7 +124,7 @@ Asignando a cada rapidez $v_i$ el instante central del intervalo $t^{(v)}_i = \f
 \begin{equation}
     a^{(t)}_i = \frac{v_{i+1} - v_i}{t^{(v)}_{i+1} - t^{(v)}_i} = \frac{v_{i+1} - v_i}{\frac{1}{2}(\Delta t_i + \Delta t_{i+1})}
 \end{equation}
-Las métricas acumuladas por individuo ($D_r$, $v_{\max}$, $\bar{v}_p$, $E = D/D_r$) se agregan mediante \texttt{np.add.reduceat} y \texttt{np.maximum.reduceat}.
+Las métricas acumuladas por individuo ($D_r$, $v_{\max}$, $\bar{v}_p$, $E = D/D_r$) se agregan mediante \texttt{np.add.\allowbreak reduceat} y \texttt{np.maximum.\allowbreak reduceat}.
 
 El Cuadro~\ref{tab:benchmark} resume la comparación experimental ($5$ repeticiones por ensayo y $3$ globales) entre el cálculo iterativo del Laboratorio 1 y el kernel vectorizado en NumPy. El tiempo global desciende desde $4\,702.2\text{ ms}$ hasta \textbf{$73.9\text{ ms}$} (\textit{speedup} global de \textbf{$63.6\times$}, alcanzando \textbf{$150.9\times$} en \texttt{Exp 01} cuando los vectores residen íntegramente en caché del procesador), manteniendo una discrepancia numérica máxima de $1.99 \times 10^{-13}$, equivalente a precisión de máquina IEEE 754. Mientras que la vectorización elimina la sobrecarga interpretativa de Python y explota instrucciones vectoriales en C, presenta como limitación un requerimiento de memoria RAM contigua $O(N)$ para arreglos intermedios.
 
@@ -335,7 +335,7 @@ Debido a que las observaciones consecutivas de una misma trayectoria están fuer
 
 \begin{enumerate}
     \item \textbf{Partición por bloques temporales contiguos ($75\% / 25\%$):} Cada ensayo se dividió cronológicamente reservando el primer $75\%$ de los fotogramas para estimación ($N_{\text{train}} = 1\,502\,911$) y el último $25\%$ contiguo como conjunto de prueba nunca visto ($N_{\text{test}} = 402\,112$).
-    \item \textbf{Validación cruzada entre experimentos independientes (\textit{Leave-One-Experiment-Out}):} Se ajustaron ambos modelos sobre ocho ensayos completos y se evaluó su error de predicción sobre el noveno ensayo íntegro reservado.
+    \item \textbf{Validación cruzada entre experimentos independientes (\textit{Leave-One-\allowbreak Experiment-\allowbreak Out}):} Se ajustaron ambos modelos sobre ocho ensayos completos y se evaluó su error de predicción sobre el noveno ensayo íntegro reservado.
 \end{enumerate}
 
 \begin{table}[H]
@@ -504,7 +504,7 @@ El \textit{pipeline} desarrollado procesa de forma reproducible los $2.65$ millo
 \section{Referencias}
 \subsection*{Datos experimentales}
 \begin{itemize}
-    \item Forschungszentrum Jülich. (2013). \textit{Pedestrian flow in a unidirectional corridor} (ensayos \texttt{uni\_corr\_500\_01}--\texttt{09}, proyecto BaSiGo). Pedestrian Dynamics Data Archive. \url{https://doi.org/10.34735/ped.2013.6}
+    \item Forschungszentrum Jülich. (2013). \textit{Pedestrian flow in a unidirectional corridor} (ensayos 01 a 09 de la serie \texttt{uni\_corr\_500}, proyecto BaSiGo). Pedestrian Dynamics Data Archive. \url{https://doi.org/10.34735/ped.2013.6}
     \item Cao, S., Seyfried, A., Zhang, J., Holl, S., \& Song, W. (2017). Fundamental diagrams for multidirectional pedestrian flows. \textit{Journal of Statistical Mechanics: Theory and Experiment}, 2017(3), 033404. \url{https://doi.org/10.1088/1742-5468/aa620d}
     \item Boltes, M., \& Seyfried, A. (2013). Collecting pedestrian trajectories. \textit{Neurocomputing}, 100, 127--133.
 \end{itemize}
