@@ -335,7 +335,7 @@ Debido a que las observaciones consecutivas de una misma trayectoria están fuer
 
 \begin{enumerate}
     \item \textbf{Partición por bloques temporales contiguos ($75\% / 25\%$):} Cada ensayo se dividió cronológicamente reservando el primer $75\%$ de los fotogramas para estimación ($N_{\text{train}} = 1\,502\,911$) y el último $25\%$ contiguo como conjunto de prueba nunca visto ($N_{\text{test}} = 402\,112$).
-    \item \textbf{Validación cruzada entre experimentos independientes (\textit{Leave-One-\allowbreak Experiment-\allowbreak Out}):} Se ajustaron ambos modelos sobre ocho ensayos completos y se evaluó su error de predicción sobre el noveno ensayo íntegro reservado.
+    \item \textbf{Validación cruzada entre experimentos independientes:} esquema \textit{leave-one-experiment-out} (LOEO). Se ajustaron ambos modelos sobre ocho ensayos completos y se evaluó su error de predicción sobre el noveno ensayo íntegro reservado.
 \end{enumerate}
 
 \begin{table}[H]
